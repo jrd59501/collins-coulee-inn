@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Review extends Model
+{
+    // Only the rating and text come from the form.
+    // user_id and activity_id get set by our code using who's logged in,
+    // so nobody can post a review as someone else
+    protected $fillable = [
+        'rating',
+        'body',
+    ];
+
+    // A review belongs to one user. Lets us write $review->user
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // A review belongs to one activity. Lets us write $review->activity
+    public function activity(): BelongsTo
+    {
+        return $this->belongsTo(Activity::class);
+    }
+}
