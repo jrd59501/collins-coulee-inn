@@ -71,4 +71,15 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->hasMany(Review::class);
     }
+        // Is this person a manager?
+    public function isManager(): bool
+    {
+        return $this->role === 'manager';
+    }
+
+    // Is this person staff (front desk or manager)?
+    public function isStaff(): bool
+    {
+        return $this->role === 'front_desk' || $this->role === 'manager';
+    }
 }
