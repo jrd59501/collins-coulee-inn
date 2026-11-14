@@ -26,21 +26,24 @@ class ActivityController extends Controller
     // Laravel finds the activity from the id in the URL, like /activities/3
     public function show(Activity $activity)
     {
-        // If the activity is turned off, act like the page doesn't exist
         if (! $activity->is_active) {
             abort(404);
         }
 
-        // Get the reviews with who wrote them, newest first
         $reviews = $activity->reviews()->with('user')->latest()->get();
-
-        // Average rating, or null if there are no reviews yet
         $averageRating = $activity->reviews()->avg('rating');
+
+        // If someone is logged in, find their review of this activity (if they wrote one)
+        $myReview = null;
+        if (auth()->check()) {
+            $myReview = $activity->reviews()->where('user_id', auth()->id())->first();
+        }
 
         return view('activities.show', [
             'activity' => $activity,
             'reviews' => $reviews,
             'averageRating' => $averageRating,
+            'myReview' => $myReview,
         ]);
     }
 }

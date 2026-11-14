@@ -1,15 +1,22 @@
 <?php
 
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
+// PUBLIC: anyone can see these, no login needed
+Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
+Route::get('/activities/{activity}', [ActivityController::class, 'show'])->name('activities.show');
+
+// LOGGED IN ONLY: Laravel sends visitors to the login page first
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
-    Route::get('activities', [ActivityController::class, 'index'])->name('activities.index');
-    // One activity's page, open to everyone
-Route::get('/activities/{activity}', [ActivityController::class, 'show'])->name('activities.show');
+
+    // Writing and deleting reviews
+    Route::post('/activities/{activity}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
 require __DIR__.'/settings.php';
