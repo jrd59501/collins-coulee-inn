@@ -39,4 +39,8 @@ class Reservation extends Model
     {
         return $this->hasMany(Payment::class);
     }
+        public function activityBookings(): HasMany
+    {
+        return $this->hasMany(ActivityBooking::class);
+    }
 }

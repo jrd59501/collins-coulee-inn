@@ -37,4 +37,8 @@ class Activity extends Model
     {
         return $this->hasMany(Review::class);
     }
+        public function activityBookings(): HasMany
+    {
+        return $this->hasMany(ActivityBooking::class);
+    }
 }

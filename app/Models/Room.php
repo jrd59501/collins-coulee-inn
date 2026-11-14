@@ -32,4 +32,9 @@ class Room extends Model
     {
         return $this->hasMany(Booking::class);
     }
+        // The maintenance log for this room
+    public function blocks(): HasMany
+    {
+        return $this->hasMany(RoomBlock::class);
+    }
 }

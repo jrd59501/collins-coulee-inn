@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('activity_bookings', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('reservation_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('activity_id')->constrained()->cascadeOnDelete();
+            $table->date('date');
+            $table->string('start_time'); // like "09:00"
+            $table->unsignedTinyInteger('people');
+            $table->decimal('total_price', 10, 2);
+            // booked, cancelled
+            $table->string('status')->default('booked');
+            $table->timestamps();
+
+            // Makes "how many spots are left at this time" checks fast
+            $table->index(['activity_id', 'date', 'start_time']);
+        });
+    }
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('activity_bookings');
+    }
+};

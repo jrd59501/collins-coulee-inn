@@ -9,17 +9,28 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // A test account so you don't have to register after every rebuild.
-        // The factory sets the password to "password"
+        // Test accounts. Every password is "password"
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
 
-        // Run the other seeders
+        User::factory()->create([
+            'name' => 'Front Desk',
+            'email' => 'desk@example.com',
+            'role' => 'front_desk',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Manager',
+            'email' => 'manager@example.com',
+            'role' => 'manager',
+        ]);
+
         $this->call([
             RoomSeeder::class,
             ActivitySeeder::class,
+            InnSetupSeeder::class,
         ]);
     }
 }
