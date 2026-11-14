@@ -60,16 +60,15 @@ class User extends Authenticatable implements PasskeyUser
             : $initials;
     }
 
-    // A user has many bookings. Lets us write $user->bookings for the "My bookings" page
-    public function bookings(): HasMany
-    {
-        return $this->hasMany(Booking::class);
-    }
 
     // A user has many reviews. Lets us write $user->reviews
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+        public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
     }
         // Is this person a manager?
     public function isManager(): bool

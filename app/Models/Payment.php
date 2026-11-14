@@ -7,25 +7,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
-    // Columns that can be filled in all at once.
-    // status is left out so only our payment code can mark something paid
+    // status is left out on purpose so forms can't set it
     protected $fillable = [
-        'booking_id',
         'amount',
+        'type',
+        'method',
         'stripe_session_id',
+        'note',
     ];
 
-    // Makes amount always show 2 decimals
-    protected function casts(): array
-    {
-        return [
-            'amount' => 'decimal:2',
-        ];
-    }
+    protected $casts = [
+        'amount' => 'decimal:2',
+    ];
 
-    // A payment belongs to one booking. Lets us write $payment->booking
-    public function booking(): BelongsTo
+    public function reservation(): BelongsTo
     {
-        return $this->belongsTo(Booking::class);
+        return $this->belongsTo(Reservation::class);
     }
 }
