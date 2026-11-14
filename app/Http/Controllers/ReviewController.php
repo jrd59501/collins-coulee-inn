@@ -25,10 +25,18 @@ class ReviewController extends Controller
             'body' => ['required', 'string', 'max:1000'],
         ]);
 
-        // Look for this user's existing review of this activity
-        $review = Review::where('user_id', $request->user()->id)
+        // Look for this user's existing review of this activity.
+        // withTrashed() also finds reviews in the trash,
+        // so we reuse that row instead of breaking the one-per-user rule
+        $review = Review::withTrashed()
+            ->where('user_id', $request->user()->id)
             ->where('activity_id', $activity->id)
             ->first();
+
+        // If it was in the trash, bring it back
+        if ($review && $review->trashed()) {
+            $review->restore();
+        }
 
         // No review yet, so start a new one.
         // user_id comes from who's logged in, NOT from the form
@@ -60,7 +68,9 @@ class ReviewController extends Controller
         // Remember which activity it was for, so we can go back to that page
         $activity = $review->activity;
 
-        $review->delete();
+        // The guest deleted their own review, so remove it for real.
+        // The trash is only for when a manager deletes something
+        $review->forceDelete();
 
         return redirect()
             ->route('activities.show', $activity)
