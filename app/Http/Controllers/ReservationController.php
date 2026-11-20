@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Reservation;
+use App\Models\Room;
+use App\Models\Setting;
+use App\Services\PriceCalculator;
+use Illuminate\Support\Facades\DB;
+
+class ReservationController extends Controller
+{
+    // Books every room in the list as one reservation
+    public function store(PriceCalculator $calculator)
+    {
+        $cart = session('cart', []);
+
+        if (count($cart) == 0) {
+            return redirect()->route('cart.index');
+        }
+
+        // Everything inside here saves together. If something goes wrong, none of it saves
+        $reservation = DB::transaction(function () use ($cart, $calculator) {
+
+            // Lock these rooms until we're done, so two people can't book the same room at once
+            $roomIds = [];
+            foreach ($cart as $item) {
+                $roomIds[] = $item['room_id'];
+            }
+            Room::whereIn('id', $roomIds)->lockForUpdate()->get();
+
+            // Make sure every room is still open. Someone else could have booked one
+            foreach ($cart as $item) {
+                $room = Room::find($item['room_id']);
+
+                if (! $room->isAvailable($item['check_in'], $item['check_out'])) {
+                    return null;
+                }
+            }
+
+            $user = auth()->user();
+
+            // Money and status are set here, not from a form
+            $reservation = new Reservation();
+            $reservation->user_id = $user->id;
+            $reservation->guest_name = $user->name;
+            $reservation->guest_email = $user->email;
+            $reservation->status = 'pending';
+            $reservation->expires_at = now()->addMinutes((int) Setting::get('hold_minutes', 30));
+            $reservation->save();
+
+            $subtotal = 0;
+            $tax = 0;
+            $deposit = 0;
+
+            // One booking row for each room
+            foreach ($cart as $item) {
+                $room = Room::find($item['room_id']);
+                $price = $calculator->stay($room, $item['check_in'], $item['check_out']);
+
+                $reservation->bookings()->create([
+                    'room_id' => $room->id,
+                    'check_in' => $item['check_in'],
+                    'check_out' => $item['check_out'],
+                    'guests' => $item['guests'],
+                    'total_price' => $price['subtotal'],
+                ]);
+
+                $subtotal = $subtotal + $price['subtotal'];
+                $tax = $tax + $price['tax'];
+                $deposit = $deposit + $price['deposit'];
+            }
+
+            $reservation->subtotal = $subtotal;
+            $reservation->tax = $tax;
+            $reservation->total = $subtotal + $tax;
+            $reservation->deposit = $deposit;
+            $reservation->save();
+
+            return $reservation;
+        });
+
+        // null means one of the rooms got taken
+        if (! $reservation) {
+            return redirect()->route('cart.index')
+                ->withErrors(['cart' => 'One of your rooms was just booked by someone else. Remove it and try again.']);
+        }
+
+        session()->forget('cart');
+
+        return redirect()->route('reservations.show', $reservation);
+    }
+
+    // Shows one reservation. Only the guest who made it can see it
+    public function show(Reservation $reservation)
+    {
+        if ($reservation->user_id != auth()->id()) {
+            abort(403);
+        }
+
+        // Get the rooms too, so the page doesn't ask the database once per room
+        $reservation->load('bookings.room');
+
+        return view('reservations.show', [
+            'reservation' => $reservation,
+        ]);
+    }
+}

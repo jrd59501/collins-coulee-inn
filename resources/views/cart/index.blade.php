@@ -10,6 +10,14 @@
 
         <h1 class="mt-4 text-3xl font-semibold">Your reservation</h1>
 
+        @if ($errors->any())
+            <div class="mt-4 text-sm text-red-600">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
         @if (count($items) == 0)
             <p class="mt-8 text-zinc-500">No rooms yet.</p>
         @else
@@ -52,6 +60,13 @@
                 <p class="flex justify-between font-semibold"><span>Total</span><span>${{ number_format($total, 2) }}</span></p>
                 <p class="flex justify-between text-zinc-500"><span>Due now (20% deposit)</span><span>${{ number_format($deposit, 2) }}</span></p>
             </div>
+
+            <form method="POST" action="{{ route('reservations.store') }}" class="mt-6">
+                @csrf
+                <button class="w-full px-4 py-3 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
+                    Book
+                </button>
+            </form>
         @endif
     </main>
 </body>
