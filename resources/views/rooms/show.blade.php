@@ -4,6 +4,7 @@
     @include('partials.head', ['title' => $room->name])
 </head>
 <body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+    @include('partials.nav')
     <main class="max-w-3xl px-6 py-12 mx-auto">
         {{-- Back to the rooms list, keeping the dates --}}
         <a href="{{ route('rooms.index', request()->only('check_in', 'check_out', 'guests')) }}"
@@ -81,6 +82,23 @@
                         <p class="flex justify-between font-semibold"><span>Total</span><span>${{ number_format($price['total'], 2) }}</span></p>
                         <p class="flex justify-between text-zinc-500"><span>Due now (20% deposit)</span><span>${{ number_format($price['deposit'], 2) }}</span></p>
                     </div>
+                    {{-- Logged in guests can add the room. Everyone else gets sent to log in --}}
+                    @auth
+                        <form method="POST" action="{{ route('cart.store', $room) }}" class="mt-6">
+                            @csrf
+                            <input type="hidden" name="check_in" value="{{ $search['check_in'] }}">
+                            <input type="hidden" name="check_out" value="{{ $search['check_out'] }}">
+                            <input type="hidden" name="guests" value="{{ $search['guests'] }}">
+                            <button class="w-full px-4 py-2 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
+                                Add to reservation
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}"
+                           class="block w-full px-4 py-2 mt-6 text-center border rounded-md border-zinc-300 dark:border-zinc-700">
+                            Log in to book
+                        </a>
+                    @endauth
                 @else
                     <p class="mt-4 text-zinc-500">This room isn't open for these dates.</p>
                 @endif

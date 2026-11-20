@@ -4,6 +4,7 @@
     @include('partials.head', ['title' => $activity->name])
 </head>
 <body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+    @include('partials.nav')
     <main class="max-w-2xl px-6 py-12 mx-auto">
         <a href="{{ route('activities.index') }}" class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
             Back to activities

@@ -4,6 +4,7 @@
     @include('partials.head', ['title' => 'Activities'])
 </head>
 <body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+    @include('partials.nav')
     <main class="max-w-4xl px-6 py-12 mx-auto">
         <h1 class="text-3xl font-semibold">Activities</h1>
 
