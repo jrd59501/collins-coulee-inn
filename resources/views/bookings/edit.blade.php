@@ -1,17 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    @include('partials.head', ['title' => 'Change dates'])
-</head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-    @include('partials.nav')
+@extends('layouts.site', ['title' => 'Change dates'])
+
+@section('content')
     <main class="max-w-3xl px-6 py-12 mx-auto">
-        <a href="{{ route('reservations.show', $booking->reservation) }}" class="text-sm text-zinc-500 hover:underline">
+        <a href="{{ route('reservations.show', $booking->reservation) }}" class="text-sm text-sage hover:underline">
             Reservation #{{ $booking->reservation_id }}
         </a>
 
-        <h1 class="mt-4 text-3xl font-semibold">Change dates</h1>
-        <p class="mt-1 text-zinc-500">
+        <h1 class="mt-4 text-4xl font-semibold font-display">Change dates</h1>
+        <p class="mt-1 text-sage">
             {{ $booking->room->name }}, now {{ $booking->check_in->format('D, M j') }} to {{ $booking->check_out->format('D, M j, Y') }}
         </p>
 
@@ -21,22 +17,22 @@
                 Check-in
                 <input type="date" name="check_in" value="{{ request('check_in', $booking->check_in->toDateString()) }}"
                        min="{{ now()->toDateString() }}" required
-                       class="block px-3 py-2 mt-1 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
+                       class="block px-3 py-2 mt-1 border rounded border-line">
             </label>
 
             <label class="text-sm">
                 Check-out
                 <input type="date" name="check_out" value="{{ request('check_out', $booking->check_out->toDateString()) }}" required
-                       class="block px-3 py-2 mt-1 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
+                       class="block px-3 py-2 mt-1 border rounded border-line">
             </label>
 
-            <button class="px-4 py-2 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
+            <button class="px-4 py-2 font-medium text-white rounded bg-barn hover:bg-barn-dark">
                 Check dates
             </button>
         </form>
 
         @if ($errors->any())
-            <div class="mt-4 text-sm text-red-600">
+            <div class="mt-4 text-sm text-barn">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach
@@ -44,15 +40,15 @@
         @endif
 
         @if ($preview && $preview['error'])
-            <p class="mt-4 text-sm text-red-600">{{ $preview['error'] }}</p>
+            <p class="mt-4 text-sm text-barn">{{ $preview['error'] }}</p>
         @elseif ($preview)
             {{-- What the change costs, before they confirm --}}
-            <div class="p-6 mt-8 space-y-1 text-sm border rounded-lg border-zinc-200 dark:border-zinc-700">
+            <div class="p-6 mt-8 space-y-1 text-sm border rounded border-line">
                 <p class="mb-3 text-base font-medium">
                     {{ $preview['check_in']->format('D, M j') }} to {{ $preview['check_out']->format('D, M j, Y') }},
                     {{ $preview['new_nights'] }} {{ $preview['new_nights'] == 1 ? 'night' : 'nights' }}
                 </p>
-                <p class="flex justify-between text-zinc-500"><span>Room was</span><span>${{ number_format($preview['old_price'], 2) }}</span></p>
+                <p class="flex justify-between text-sage"><span>Room was</span><span>${{ number_format($preview['old_price'], 2) }}</span></p>
                 <p class="flex justify-between"><span>Room now</span><span>${{ number_format($preview['new_price'], 2) }}</span></p>
                 @if ($preview['fee'] > 0)
                     <p class="flex justify-between"><span>Fee for removed nights</span><span>${{ number_format($preview['fee'], 2) }}</span></p>
@@ -66,11 +62,10 @@
                 @csrf
                 <input type="hidden" name="check_in" value="{{ $preview['check_in']->toDateString() }}">
                 <input type="hidden" name="check_out" value="{{ $preview['check_out']->toDateString() }}">
-                <button class="w-full px-4 py-3 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
+                <button class="w-full px-4 py-3 font-medium text-white rounded bg-barn hover:bg-barn-dark">
                     Confirm new dates
                 </button>
             </form>
         @endif
     </main>
-</body>
-</html>
+@endsection

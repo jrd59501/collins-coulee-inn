@@ -17,10 +17,65 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RoomController;
+use App\Models\Activity;
 use App\Models\Faq;
+use App\Models\Room;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+// Home page: the four kinds of rooms and a few things to do
+Route::get('/', function () {
+    $names = [
+        'basic-1' => 'Queen rooms',
+        'basic-2' => 'Two-queen rooms',
+        'suite-1' => 'King suites',
+        'suite-2' => 'Family suites',
+    ];
+
+    $roomKinds = [];
+    foreach ($names as $key => $label) {
+        [$type, $beds] = explode('-', $key);
+        $rooms = Room::where('is_active', true)->where('type', $type)->where('beds', $beds)->orderBy('price_per_night')->get();
+
+        if ($rooms->isNotEmpty()) {
+            $roomKinds[] = ['label' => $label, 'room' => $rooms->first(), 'from' => $rooms->min('price_per_night')];
+        }
+    }
+
+    return view('home', [
+        'roomKinds' => $roomKinds,
+        'activities' => Activity::where('is_active', true)->orderBy('name')->take(4)->get(),
+    ]);
+})->name('home');
+
+// Every farm photo, with words for screen readers
+Route::view('/photos', 'gallery', [
+    'photos' => [
+        'round-barn-sunrise' => 'The red round barn at sunrise',
+        'round-barn-plane' => 'Crop duster flying over the round barn at sunset',
+        'round-barn-day' => 'The round barn on a clear day',
+        'round-barn' => 'Red round barn with a storm coming in',
+        'round-barn-old' => 'The round barn before the new roof',
+        'hunters-pond' => 'Two hunters and a dog walking to the pond',
+        'gravel-road' => 'Gravel road to the farm with the mountains behind',
+        'power-line-wheat' => 'Wheat field under storm clouds',
+        'coulee-spring' => 'Creek winding through the coulee in spring',
+        'atvs' => 'Two four-wheelers on the prairie',
+        'pheasant-dog' => 'Hound with the day\'s pheasants',
+        'winter-river' => 'The river in winter',
+        'wheat-field-sky' => 'Wheat field under a big sky',
+        'combine-harvest' => 'Combine harvesting wheat',
+        'coulee-creek' => 'Creek winding through the coulee',
+        'coulee-fall' => 'Yellow cottonwoods in the coulee in fall',
+        'sunset-mountains' => 'Pink sunset over the Rocky Mountain Front',
+        'mule-deer' => 'Mule deer buck at dusk',
+        'field-sunset' => 'Sun setting over the field with tractors',
+        'grain-bins' => 'Grain bins under a blue sky',
+        'old-tractor' => 'Old tractor with a loader by the fuel tanks',
+        'weather-vane' => 'Weather vane on a fence post',
+        'coulee-grass' => 'Prairie grass at the edge of the coulee',
+        'pasture-view' => 'Green pasture from the porch',
+    ],
+])->name('gallery');
 
 // PUBLIC: anyone can see these, no login needed
 Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
@@ -52,6 +107,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/rooms/{room}/cart', [CartController::class, 'store'])->name('cart.store');
     Route::delete('/cart/{index}', [CartController::class, 'destroy'])->name('cart.destroy');
+
+    // Change name, email, or password
+    Route::view('/account', 'account')->name('account');
 
     // Booking and viewing reservations
     Route::get('/my-bookings', [ReservationController::class, 'index'])->name('reservations.index');
@@ -140,5 +198,3 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('admin.reports.index');
     });
 });
-
-require __DIR__.'/settings.php';

@@ -1,109 +1,95 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    @include('partials.head', ['title' => $room->name])
-</head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-    @include('partials.nav')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
+@extends('layouts.site', ['title' => $room->name])
+
+@section('content')
+    <main class="max-w-5xl px-6 py-12 mx-auto">
         {{-- Back to the rooms list, keeping the dates --}}
-        <a href="{{ route('rooms.index', request()->only('check_in', 'check_out', 'guests')) }}"
-           class="text-sm text-zinc-500 hover:underline">All rooms</a>
+        <a href="{{ route('rooms.index', request()->only('check_in', 'check_out', 'guests')) }}" class="text-sm text-sage hover:text-ink">All rooms</a>
 
-        <h1 class="mt-4 text-3xl font-semibold">{{ $room->name }}</h1>
-        <p class="mt-1 text-zinc-500">
-            {{ $room->beds }} {{ $room->beds == 1 ? 'bed' : 'beds' }}, up to {{ $room->max_guests }} guests
-        </p>
+        <img src="/images/{{ $room->photo() }}.webp" alt="View from {{ $room->name }}"
+             class="object-cover w-full mt-4 rounded aspect-[16/9]">
 
-        <p class="mt-6 text-zinc-700 dark:text-zinc-300">{{ $room->description }}</p>
-
-        {{-- Same search form as the rooms page, but it stays on this room --}}
-        <form method="GET" action="{{ route('rooms.show', $room) }}" class="flex flex-wrap items-end gap-4 mt-8">
-            <label class="text-sm">
-                Check-in
-                <input type="date" name="check_in" value="{{ old('check_in', request('check_in')) }}"
-                       min="{{ now()->toDateString() }}" required
-                       class="block px-3 py-2 mt-1 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
-            </label>
-
-            <label class="text-sm">
-                Check-out
-                <input type="date" name="check_out" value="{{ old('check_out', request('check_out')) }}" required
-                       class="block px-3 py-2 mt-1 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
-            </label>
-
-            <label class="text-sm">
-                Guests
-                <select name="guests"
-                        class="block px-3 py-2 mt-1 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
-                    {{-- Only goes up to how many people this room fits --}}
-                    @for ($i = 1; $i <= $room->max_guests; $i++)
-                        <option value="{{ $i }}" @selected(old('guests', request('guests', 2)) == $i)>{{ $i }}</option>
-                    @endfor
-                </select>
-            </label>
-
-            <button class="px-4 py-2 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
-                Check dates
-            </button>
-        </form>
-
-        @if ($errors->any())
-            <div class="mt-4 text-sm text-red-600">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
+        <div class="grid gap-10 mt-10 lg:grid-cols-5">
+            <div class="lg:col-span-3">
+                <h1 class="text-4xl font-semibold font-display">{{ $room->name }}</h1>
+                <p class="mt-1 text-sage">{{ $room->beds }} {{ $room->beds == 1 ? 'bed' : 'beds' }}, sleeps {{ $room->max_guests }}</p>
+                <p class="max-w-prose mt-6 text-lg leading-relaxed">{{ $room->description }}</p>
             </div>
-        @endif
 
-        @if ($search)
-            <div class="p-6 mt-8 border rounded-lg border-zinc-200 dark:border-zinc-700">
-                <p class="font-medium">
-                    {{ \Carbon\Carbon::parse($search['check_in'])->format('D, M j') }}
-                    to {{ \Carbon\Carbon::parse($search['check_out'])->format('D, M j, Y') }},
-                    {{ $search['nights'] }} {{ $search['nights'] == 1 ? 'night' : 'nights' }}
-                </p>
-
-                @if ($available)
-                    {{-- Lists every night and its price --}}
-                    <ul class="mt-4 space-y-1 text-sm">
-                        @foreach ($price['nights'] as $night)
-                            <li class="flex justify-between">
-                                <span>{{ \Carbon\Carbon::parse($night['date'])->format('D, M j') }}</span>
-                                <span>${{ number_format($night['price'], 2) }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-
-                    {{-- Totals --}}
-                    <div class="pt-4 mt-4 space-y-1 text-sm border-t border-zinc-200 dark:border-zinc-700">
-                        <p class="flex justify-between"><span>Room</span><span>${{ number_format($price['subtotal'], 2) }}</span></p>
-                        <p class="flex justify-between"><span>Lodging tax</span><span>${{ number_format($price['tax'], 2) }}</span></p>
-                        <p class="flex justify-between font-semibold"><span>Total</span><span>${{ number_format($price['total'], 2) }}</span></p>
-                        <p class="flex justify-between text-zinc-500"><span>Due now (20% deposit)</span><span>${{ number_format($price['deposit'], 2) }}</span></p>
+            {{-- Dates and price on the side, like most hotel sites --}}
+            <div class="lg:col-span-2">
+                <form method="GET" action="{{ route('rooms.show', $room) }}" class="p-5 bg-white border rounded border-line">
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="text-sm">Check-in
+                            <input type="date" name="check_in" value="{{ old('check_in', request('check_in')) }}" min="{{ now()->toDateString() }}" required
+                                   class="block w-full px-3 py-2 mt-1 border rounded border-line">
+                        </label>
+                        <label class="text-sm">Check-out
+                            <input type="date" name="check_out" value="{{ old('check_out', request('check_out')) }}" required
+                                   class="block w-full px-3 py-2 mt-1 border rounded border-line">
+                        </label>
                     </div>
-                    {{-- Logged in guests can add the room. Everyone else gets sent to log in --}}
-                    @auth
-                        <form method="POST" action="{{ route('cart.store', $room) }}" class="mt-6">
-                            @csrf
-                            <input type="hidden" name="check_in" value="{{ $search['check_in'] }}">
-                            <input type="hidden" name="check_out" value="{{ $search['check_out'] }}">
-                            <input type="hidden" name="guests" value="{{ $search['guests'] }}">
-                            <button class="w-full px-4 py-2 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
-                                Add to reservation
-                            </button>
-                        </form>
-                    @else
-                        <a href="{{ route('login') }}"
-                           class="block w-full px-4 py-2 mt-6 text-center border rounded-md border-zinc-300 dark:border-zinc-700">
-                            Log in to book
-                        </a>
-                    @endauth
-                @else
-                    <p class="mt-4 text-zinc-500">This room isn't open for these dates.</p>
+                    <label class="block mt-3 text-sm">Guests
+                        <select name="guests" class="block w-full px-3 py-2 mt-1 bg-white border rounded border-line">
+                            {{-- Only goes up to how many people this room fits --}}
+                            @for ($i = 1; $i <= $room->max_guests; $i++)
+                                <option value="{{ $i }}" @selected(old('guests', request('guests', 2)) == $i)>{{ $i }}</option>
+                            @endfor
+                        </select>
+                    </label>
+                    <button class="w-full px-4 py-2 mt-4 border rounded border-ink hover:bg-ink hover:text-white">Check dates</button>
+
+                    @if ($errors->any())
+                        <div class="mt-3 text-sm text-barn">
+                            @foreach ($errors->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+                </form>
+
+                @if ($search)
+                    <div class="p-5 mt-4 bg-white border rounded border-line">
+                        <p class="font-medium">
+                            {{ \Carbon\Carbon::parse($search['check_in'])->format('D, M j') }}
+                            to {{ \Carbon\Carbon::parse($search['check_out'])->format('D, M j') }},
+                            {{ $search['nights'] }} {{ $search['nights'] == 1 ? 'night' : 'nights' }}
+                        </p>
+
+                        @if ($available)
+                            {{-- Every night listed so guests can see why weekends cost more --}}
+                            <ul class="mt-4 space-y-1 text-sm">
+                                @foreach ($price['nights'] as $night)
+                                    <li class="flex justify-between">
+                                        <span class="text-sage">{{ \Carbon\Carbon::parse($night['date'])->format('D, M j') }}</span>
+                                        <span>${{ number_format($night['price'], 2) }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            <div class="pt-4 mt-4 space-y-1 text-sm border-t border-line">
+                                <p class="flex justify-between"><span>Room</span><span>${{ number_format($price['subtotal'], 2) }}</span></p>
+                                <p class="flex justify-between"><span>Lodging tax</span><span>${{ number_format($price['tax'], 2) }}</span></p>
+                                <p class="flex justify-between text-base font-semibold"><span>Total</span><span>${{ number_format($price['total'], 2) }}</span></p>
+                                <p class="flex justify-between text-sage"><span>Due now (20% deposit)</span><span>${{ number_format($price['deposit'], 2) }}</span></p>
+                            </div>
+
+                            @auth
+                                <form method="POST" action="{{ route('cart.store', $room) }}" class="mt-5">
+                                    @csrf
+                                    <input type="hidden" name="check_in" value="{{ $search['check_in'] }}">
+                                    <input type="hidden" name="check_out" value="{{ $search['check_out'] }}">
+                                    <input type="hidden" name="guests" value="{{ $search['guests'] }}">
+                                    <button class="w-full px-4 py-3 font-medium text-white rounded bg-barn hover:bg-barn-dark">Add to reservation</button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" class="block w-full px-4 py-3 mt-5 font-medium text-center text-white rounded bg-barn hover:bg-barn-dark">Log in to book</a>
+                            @endauth
+                        @else
+                            <p class="mt-3 text-sage">This room isn't open for these dates.</p>
+                        @endif
+                    </div>
                 @endif
             </div>
-        @endif
+        </div>
     </main>
-</body>
-</html>
+@endsection

@@ -110,6 +110,17 @@ class ActivitySeeder extends Seeder
                 'capacity' => null,
                 'contact_phone' => '(406) 555-0100',
             ],
+            [
+                'name' => 'Sunset Tractor Ride',
+                'description' => 'Ride in the wagon behind the old tractor around the wheat fields and out to the coulee as the sun goes down.',
+                'price_per_person' => 30,
+                'season' => 'Summer to Fall',
+                'book_online' => true,
+                'start_times' => ['19:00'],
+                'duration_minutes' => 60,
+                'capacity' => 12,
+                'contact_phone' => null,
+            ],
         ];
 
         // Loop through the list and add each activity to the database

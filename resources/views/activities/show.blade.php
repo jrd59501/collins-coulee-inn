@@ -1,42 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    @include('partials.head', ['title' => $activity->name])
-</head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-    @include('partials.nav')
-    <main class="max-w-2xl px-6 py-12 mx-auto">
-        <a href="{{ route('activities.index') }}" class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+@extends('layouts.site', ['title' => $activity->name])
+
+@section('content')
+    <main class="max-w-3xl px-6 py-12 mx-auto">
+        <a href="{{ route('activities.index') }}" class="text-sm text-sage hover:text-ink">
             Back to activities
         </a>
 
-        <h1 class="mt-4 text-3xl font-semibold">{{ $activity->name }}</h1>
+        <img src="/images/{{ $activity->photo() }}.webp" alt="{{ $activity->name }}"
+             class="object-cover w-full mt-4 rounded aspect-[16/9]">
+
+        <h1 class="mt-8 text-4xl font-semibold font-display">{{ $activity->name }}</h1>
 
         {{-- Overall rating --}}
         <div class="flex items-center gap-2 mt-2">
             @if ($reviews->count() > 0)
-                <span class="text-lg text-amber-500">
+                <span class="text-lg text-wheat">
                     @for ($i = 1; $i <= 5; $i++)
                         {{ $i <= round($averageRating) ? '★' : '☆' }}
                     @endfor
                 </span>
                 <span>{{ number_format($averageRating, 1) }}</span>
-                <span class="text-zinc-500">({{ $reviews->count() }} reviews)</span>
+                <span class="text-sage">({{ $reviews->count() }} reviews)</span>
             @else
-                <span class="text-zinc-500">No reviews yet</span>
+                <span class="text-sage">No reviews yet</span>
             @endif
         </div>
 
         <div class="flex gap-6 mt-4 text-sm">
             <span class="font-medium">${{ number_format($activity->price_per_person, 0) }} per person</span>
-            <span class="text-zinc-500">{{ $activity->season }}</span>
+            <span class="text-sage">{{ $activity->season }}</span>
         </div>
 
         {{-- Full description --}}
-        <p class="mt-6 leading-relaxed text-zinc-700 dark:text-zinc-300">{{ $activity->description }}</p>
+        <p class="mt-6 leading-relaxed text-ink">{{ $activity->description }}</p>
 
         {{-- Booking. Online activities get a form, the rest say how to book --}}
-        <div class="p-5 mt-8 border rounded-lg border-zinc-200 dark:border-zinc-700">
+        <div class="p-5 mt-8 border rounded border-line">
             @if (! $activity->book_online)
                 <p class="font-medium">
                     @if ($activity->contact_phone)
@@ -50,13 +49,13 @@
             @elseif ($myStays->isEmpty())
                 <p>Book a <a href="{{ route('rooms.index') }}" class="underline">room</a> first, then add this to your stay.</p>
             @else
-                <h2 class="font-semibold">Book</h2>
-                <p class="mt-1 text-sm text-zinc-500">
+                <h2 class="text-lg font-semibold font-display">Book</h2>
+                <p class="mt-1 text-sm text-sage">
                     {{ implode(' or ', array_map(function ($time) { return \Carbon\Carbon::parse($time)->format('g:i A'); }, $activity->start_times ?? [])) }},
                     {{ $activity->duration_minutes }} minutes, up to {{ $activity->capacity }} people
                 </p>
 
-                @php $input = 'block w-full px-3 py-2 mt-1 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800'; @endphp
+                @php $input = 'block w-full px-3 py-2 mt-1 border rounded border-line'; @endphp
 
                 <form method="POST" action="{{ route('activity-bookings.store', $activity) }}" class="grid gap-4 mt-4 sm:grid-cols-2">
                     @csrf
@@ -84,12 +83,12 @@
                         <input type="number" name="people" value="{{ old('people', 2) }}" min="1" max="{{ $activity->capacity }}" required class="{{ $input }}">
                     </label>
                     <div class="flex items-end">
-                        <button class="w-full px-4 py-2 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">Add to my stay</button>
+                        <button class="w-full px-4 py-2 font-medium text-white rounded bg-barn hover:bg-barn-dark">Add to my stay</button>
                     </div>
                 </form>
 
                 @if ($errors->hasAny(['reservation_id', 'date', 'start_time', 'people']))
-                    <div class="mt-3 text-sm text-red-600">
+                    <div class="mt-3 text-sm text-barn">
                         @foreach (['reservation_id', 'date', 'start_time', 'people'] as $field)
                             @error($field) <p>{{ $message }}</p> @enderror
                         @endforeach
@@ -99,17 +98,17 @@
         </div>
 
         {{-- Reviews --}}
-        <h2 class="mt-12 text-xl font-semibold">Reviews</h2>
+        <h2 class="mt-12 text-2xl font-semibold font-display">Reviews</h2>
         {{-- Message after saving or deleting, like "Your review was saved." --}}
         @if (session('status'))
-            <p class="p-3 mt-4 text-sm rounded-md bg-green-50 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+            <p class="p-3 mt-4 text-sm rounded bg-green-50 text-green-800">
                 {{ session('status') }}
             </p>
         @endif
 
         {{-- Only guests who did this activity get the form --}}
         @if ($canReview)
-            <form method="POST" action="{{ route('reviews.store', $activity) }}" class="p-5 mt-6 border rounded-lg border-zinc-200 dark:border-zinc-700">
+            <form method="POST" action="{{ route('reviews.store', $activity) }}" class="p-5 mt-6 border rounded border-line">
                 {{-- Hidden security code so other sites can't fake this form --}}
                 @csrf
 
@@ -128,18 +127,18 @@
                         @endfor
                     </div>
                     @error('rating')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        <p class="mt-1 text-sm text-barn">{{ $message }}</p>
                     @enderror
                 </fieldset>
 
                 <label for="body" class="block mt-4 text-sm">Your review</label>
                 <textarea id="body" name="body" rows="4" maxlength="1000"
-                    class="w-full p-2 mt-1 border rounded-md border-zinc-300 dark:border-zinc-600 dark:bg-zinc-800">{{ old('body', $myReview?->body) }}</textarea>
+                    class="w-full p-2 mt-1 border rounded border-line">{{ old('body', $myReview?->body) }}</textarea>
                 @error('body')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-barn">{{ $message }}</p>
                 @enderror
 
-                <button type="submit" class="px-4 py-2 mt-4 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
+                <button type="submit" class="px-4 py-2 mt-4 font-medium text-white rounded bg-barn hover:bg-barn-dark">
                     {{ $myReview ? 'Update review' : 'Post review' }}
                 </button>
             </form>
@@ -150,29 +149,28 @@
                     @csrf
                     {{-- HTML forms can only send GET or POST, so this tells Laravel to treat it as DELETE --}}
                     @method('DELETE')
-                    <button type="submit" class="text-sm text-red-600 hover:underline">Delete your review</button>
+                    <button type="submit" class="text-sm text-barn hover:underline">Delete your review</button>
                 </form>
             @endif
         @else
             {{-- Everyone else sees this instead of the form --}}
-            <p class="mt-4 text-sm text-zinc-500">Reviews are from guests who did this activity.</p>
+            <p class="mt-4 text-sm text-sage">Reviews are from guests who did this activity.</p>
         @endif
         @forelse ($reviews as $review)
-            <div class="py-5 border-b border-zinc-200 dark:border-zinc-700">
+            <div class="py-5 border-b border-line">
                 <div class="flex items-center justify-between">
                     <span class="font-medium">{{ $review->user->name }}</span>
-                    <span class="text-sm text-zinc-500">{{ $review->created_at->format('M j, Y') }}</span>
+                    <span class="text-sm text-sage">{{ $review->created_at->format('M j, Y') }}</span>
                 </div>
-                <div class="mt-1 text-amber-500">
+                <div class="mt-1 text-wheat">
                     @for ($i = 1; $i <= 5; $i++)
                         {{ $i <= $review->rating ? '★' : '☆' }}
                     @endfor
                 </div>
-                <p class="mt-2 text-zinc-700 dark:text-zinc-300">{{ $review->body }}</p>
+                <p class="mt-2 text-ink">{{ $review->body }}</p>
             </div>
         @empty
-            <p class="mt-4 text-zinc-500">Be the first to review this activity.</p>
+            <p class="mt-4 text-sage">Be the first to review this activity.</p>
         @endforelse
     </main>
-</body>
-</html>
+@endsection

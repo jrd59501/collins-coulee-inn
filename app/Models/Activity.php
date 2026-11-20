@@ -51,4 +51,23 @@ class Activity extends Model
     {
         return static::onlyTrashed()->where('deleted_at', '<=', now()->subDays(30));
     }
+
+    // Photo for this activity. Anything new gets the wheat field
+    public function photo(): string
+    {
+        $photos = [
+            '4 Wheeler Tour' => 'atvs',
+            'Pheasant Hunt' => 'hunters-pond',
+            'River Fishing Trip' => 'winter-river',
+            'Farm and Barn Tour' => 'round-barn-day',
+            'Rocky Mountain Front Day Trip' => 'gravel-road',
+            'Self-Guided Hunting Access' => 'mule-deer',
+            'Small Town Bar Crawl' => 'grain-bins',
+            'Snowmobile Tour' => 'pasture-view',
+            'Trap and Target Shooting' => 'weather-vane',
+            'Sunset Tractor Ride' => 'old-tractor',
+        ];
+
+        return $photos[$this->name] ?? 'wheat-field-sky';
+    }
 }

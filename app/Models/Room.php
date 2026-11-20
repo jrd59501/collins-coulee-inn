@@ -77,4 +77,23 @@ class Room extends Model
     {
         return Room::where('id', $this->id)->availableBetween($checkIn, $checkOut, $ignoreBookingId)->exists();
     }
+
+    // Photo for this room, picked by the view out its window.
+    // Later this could be an upload the manager picks
+    public function photo(): string
+    {
+        $photos = [
+            'Pheasant Run Suite' => 'field-sunset',
+            'Whitetail Hollow Suite' => 'mule-deer',
+            'Elk Ridge Suite' => 'gravel-road',
+            'Grizzly Lodge Suite' => 'round-barn-day',
+        ];
+
+        if (isset($photos[$this->name])) {
+            return $photos[$this->name];
+        }
+
+        // One-bed rooms look over the wheat, two-bed rooms over the pasture
+        return $this->beds == 1 ? 'combine-harvest' : 'pasture-view';
+    }
 }
