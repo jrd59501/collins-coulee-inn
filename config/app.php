@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => 'America/Denver', // The inn is in Montana, so "today" means Mountain time
 
     /*
     |--------------------------------------------------------------------------

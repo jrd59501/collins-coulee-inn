@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Admin\FrontDeskController;
+use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\PaymentController;
@@ -58,6 +59,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // STAFF ONLY: front desk and managers
 Route::middleware(['auth', 'role:staff'])->prefix('admin')->group(function () {
     Route::get('/', [FrontDeskController::class, 'index'])->name('admin.front-desk');
+
+    // Desk bookings for phone calls and walk-ins
+    Route::get('/reservations/new', [AdminReservationController::class, 'create'])->name('admin.reservations.create');
+    Route::post('/reservations', [AdminReservationController::class, 'store'])->name('admin.reservations.store');
+
+    // Working with one reservation: payments, check in, check out
+    Route::get('/reservations/{reservation}', [AdminReservationController::class, 'show'])->name('admin.reservations.show');
+    Route::post('/reservations/{reservation}/payments', [AdminReservationController::class, 'recordPayment'])->name('admin.reservations.payments');
+    Route::post('/reservations/{reservation}/check-in', [AdminReservationController::class, 'checkIn'])->name('admin.reservations.check-in');
+    Route::post('/reservations/{reservation}/check-out', [AdminReservationController::class, 'checkOut'])->name('admin.reservations.check-out');
 });
 
 require __DIR__.'/settings.php';
