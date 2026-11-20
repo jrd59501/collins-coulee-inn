@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\Setting;
+use App\Services\BookingCanceller;
 use App\Services\PriceCalculator;
 use Illuminate\Support\Facades\DB;
 
 class ReservationController extends Controller
 {
-        // Shows all of this guest's reservations, newest first
+    // Shows all of this guest's reservations, newest first
     public function index()
     {
         $reservations = Reservation::where('user_id', auth()->id())
@@ -27,7 +28,8 @@ class ReservationController extends Controller
             'reservations' => $reservations,
         ]);
     }
-    // Books every room in the list as one reservation
+
+    // Books every room in the cart as one reservation
     public function store(PriceCalculator $calculator)
     {
         $cart = session('cart', []);
@@ -109,7 +111,7 @@ class ReservationController extends Controller
     }
 
     // Shows one reservation. Only the guest who made it can see it
-    public function show(Reservation $reservation)
+    public function show(Reservation $reservation, BookingCanceller $canceller)
     {
         if ($reservation->user_id != auth()->id()) {
             abort(403);
@@ -118,13 +120,24 @@ class ReservationController extends Controller
         // Get the rooms too, so the page doesn't ask the database once per room
         $reservation->load('bookings.room');
 
-        // Add up everything they've paid so far
-        $paid = $reservation->payments()->where('status', 'paid')->sum('amount');
+        $paid = $reservation->amountPaid();
+
+        // For each room that can still be cancelled, work out the fee and refund
+        $cancelInfo = [];
+        if (in_array($reservation->status, ['pending', 'confirmed'])) {
+            foreach ($reservation->bookings as $booking) {
+                if ($booking->status != 'cancelled' && ! $booking->check_in->lt(today())) {
+                    $cancelInfo[$booking->id] = $canceller->preview($booking);
+                }
+            }
+        }
 
         return view('reservations.show', [
             'reservation' => $reservation,
             'paid' => $paid,
             'balance' => $reservation->total - $paid,
+            'fees' => $reservation->bookings->where('status', 'cancelled')->sum('cancel_fee'),
+            'cancelInfo' => $cancelInfo,
         ]);
     }
 }

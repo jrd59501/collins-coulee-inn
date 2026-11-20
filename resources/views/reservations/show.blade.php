@@ -8,7 +8,7 @@
     <main class="max-w-3xl px-6 py-12 mx-auto">
         <h1 class="text-3xl font-semibold">Reservation #{{ $reservation->id }}</h1>
 
-        {{-- Shows after they pay --}}
+        {{-- Shows after paying or cancelling --}}
         @if (session('status'))
             <p class="p-4 mt-6 text-sm border rounded-md border-green-300 bg-green-50 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-200">
                 {{ session('status') }}
@@ -32,20 +32,63 @@
             <p class="p-4 mt-6 text-sm border rounded-md border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
                 This hold ran out. <a href="{{ route('rooms.index') }}" class="underline">Book again</a>
             </p>
+        @elseif ($reservation->status == 'cancelled')
+            <p class="p-4 mt-6 text-sm border rounded-md border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+                This reservation is cancelled.
+            </p>
         @endif
 
         <div class="mt-6 space-y-4">
             @foreach ($reservation->bookings as $booking)
-                <div class="flex items-start justify-between p-6 border rounded-lg border-zinc-200 dark:border-zinc-700">
-                    <div>
-                        <h2 class="font-semibold">{{ $booking->room->name }}</h2>
-                        <p class="mt-1 text-sm">
-                            {{ $booking->check_in->format('D, M j') }}
-                            to {{ $booking->check_out->format('D, M j, Y') }}
-                        </p>
-                        <p class="text-sm text-zinc-500">{{ $booking->guests }} {{ $booking->guests == 1 ? 'guest' : 'guests' }}</p>
+                <div class="p-6 border rounded-lg border-zinc-200 dark:border-zinc-700 {{ $booking->status == 'cancelled' ? 'opacity-60' : '' }}">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h2 class="font-semibold">{{ $booking->room->name }}</h2>
+                            <p class="mt-1 text-sm">
+                                {{ $booking->check_in->format('D, M j') }}
+                                to {{ $booking->check_out->format('D, M j, Y') }}
+                            </p>
+                            <p class="text-sm text-zinc-500">{{ $booking->guests }} {{ $booking->guests == 1 ? 'guest' : 'guests' }}</p>
+                        </div>
+
+                        <div class="text-right">
+                            {{-- Cancelled rooms get crossed out --}}
+                            <p class="font-medium {{ $booking->status == 'cancelled' ? 'line-through' : '' }}">
+                                ${{ number_format($booking->total_price, 2) }}
+                            </p>
+                            @if ($booking->status == 'cancelled')
+                                <p class="mt-1 text-sm text-zinc-500">Cancelled</p>
+                            @endif
+                        </div>
                     </div>
-                    <p class="font-medium">${{ number_format($booking->total_price, 2) }}</p>
+
+                    {{-- Cancel part. Shows the cost first so there are no surprises --}}
+                    @if (isset($cancelInfo[$booking->id]))
+                        @php
+                            $info = $cancelInfo[$booking->id];
+                            $confirmMessage = 'Cancel '.$booking->room->name.'?';
+                            if ($info['refund'] > 0) {
+                                $confirmMessage = $confirmMessage.' $'.number_format($info['refund'], 2).' goes back to your card.';
+                            }
+                        @endphp
+
+                        <div class="flex items-center justify-between pt-4 mt-4 text-sm border-t border-zinc-200 dark:border-zinc-700">
+                            <span class="text-zinc-500">
+                                @if (! $info['is_late'])
+                                    Free cancellation until {{ $info['free_until']->format('M j') }}
+                                @elseif ($info['fee'] > 0)
+                                    Cancelling now costs ${{ number_format($info['fee'], 2) }}
+                                @else
+                                    Cancelling now is free
+                                @endif
+                            </span>
+
+                            <form method="POST" action="{{ route('bookings.cancel', $booking) }}" onsubmit="return confirm(@js($confirmMessage))">
+                                @csrf
+                                <button class="text-zinc-500 hover:underline">Cancel room</button>
+                            </form>
+                        </div>
+                    @endif
                 </div>
             @endforeach
         </div>
@@ -53,6 +96,9 @@
         <div class="p-6 mt-6 space-y-1 text-sm border rounded-lg border-zinc-200 dark:border-zinc-700">
             <p class="flex justify-between"><span>Rooms</span><span>${{ number_format($reservation->subtotal, 2) }}</span></p>
             <p class="flex justify-between"><span>Lodging tax</span><span>${{ number_format($reservation->tax, 2) }}</span></p>
+            @if ($fees > 0)
+                <p class="flex justify-between"><span>Cancellation fees</span><span>${{ number_format($fees, 2) }}</span></p>
+            @endif
             <p class="flex justify-between font-semibold"><span>Total</span><span>${{ number_format($reservation->total, 2) }}</span></p>
 
             {{-- Before paying, show the deposit. After paying, show what's paid and what's left --}}

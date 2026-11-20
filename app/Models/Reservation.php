@@ -39,8 +39,18 @@ class Reservation extends Model
     {
         return $this->hasMany(Payment::class);
     }
-        public function activityBookings(): HasMany
+
+    public function activityBookings(): HasMany
     {
         return $this->hasMany(ActivityBooking::class);
+    }
+
+    // What the guest has paid, minus anything we gave back
+    public function amountPaid(): float
+    {
+        $paid = $this->payments()->where('status', 'paid')->where('type', '!=', 'refund')->sum('amount');
+        $refunded = $this->payments()->where('status', 'paid')->where('type', 'refund')->sum('amount');
+
+        return $paid - $refunded;
     }
 }

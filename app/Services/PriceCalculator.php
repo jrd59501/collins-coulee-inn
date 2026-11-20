@@ -6,11 +6,12 @@ use App\Models\Room;
 use App\Models\Season;
 use App\Models\Setting;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 class PriceCalculator
 {
     // Price for one night in one room
-    public function nightPrice(Room $room, Carbon $night): float
+    public function nightPrice(Room $room, CarbonInterface $night): float
     {
         $price = (float) $room->price_per_night;
 
