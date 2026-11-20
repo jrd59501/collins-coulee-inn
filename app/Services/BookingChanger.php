@@ -63,6 +63,28 @@ class BookingChanger
             return $result;
         }
 
+        // Booked activities have to stay inside the stay
+        $otherRooms = $booking->reservation->bookings()
+            ->where('status', '!=', 'cancelled')
+            ->where('id', '!=', $booking->id)
+            ->get();
+        $stayStart = $newIn->toDateString();
+        $stayEnd = $newOut->toDateString();
+        foreach ($otherRooms as $otherRoom) {
+            $stayStart = min($stayStart, $otherRoom->check_in->toDateString());
+            $stayEnd = max($stayEnd, $otherRoom->check_out->toDateString());
+        }
+        $activityOutside = $booking->reservation->activityBookings()
+            ->where('status', 'booked')
+            ->where(function ($query) use ($stayStart, $stayEnd) {
+                $query->where('date', '<', $stayStart)->orWhere('date', '>', $stayEnd);
+            })
+            ->exists();
+        if ($activityOutside) {
+            $result['error'] = 'You have an activity booked outside those dates. Cancel it first.';
+            return $result;
+        }
+
         $calculator = new PriceCalculator();
         $result['new_price'] = $calculator->stay($booking->room, $newCheckIn, $newCheckOut)['subtotal'];
 
@@ -109,19 +131,20 @@ class BookingChanger
             // Re-add the money using the new dates
             $taxRate = (float) Setting::get('tax_rate', 8);
             $subtotal = $reservation->bookings()->where('status', '!=', 'cancelled')->sum('total_price');
-            $feesKept = $reservation->bookings()->sum('cancel_fee');
+            $feesKept = $reservation->feesKept();
+            $activities = $reservation->activitiesTotal();
             $tax = round($subtotal * $taxRate / 100, 2);
 
             $reservation->subtotal = $subtotal;
             $reservation->tax = $tax;
-            $reservation->total = $subtotal + $tax + $feesKept;
+            $reservation->total = $subtotal + $tax + $activities + $feesKept;
             // The deposit goes up when they add more than one night.
             // If they took nights off, it can come down, but never above 20% of the rooms
             $depositPercent = (float) Setting::get('deposit_percent', 20);
             if ($preview['extra_deposit'] > 0) {
                 $reservation->deposit = $reservation->deposit + $preview['extra_deposit'];
             } else {
-                $reservation->deposit = min($reservation->deposit, round($subtotal * $depositPercent / 100, 2));
+                $reservation->deposit = min($reservation->deposit, round(($subtotal + $activities) * $depositPercent / 100, 2));
             }
             $reservation->save();
 

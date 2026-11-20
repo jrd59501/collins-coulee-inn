@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\Reservation;
 
 class ActivityController extends Controller
 {
@@ -35,8 +36,23 @@ class ActivityController extends Controller
 
         // If someone is logged in, find their review of this activity (if they wrote one)
         $myReview = null;
+        $canReview = false;
+        $myStays = collect();
         if (auth()->check()) {
             $myReview = $activity->reviews()->where('user_id', auth()->id())->first();
+
+            // Only guests who actually did this activity can review it
+            $canReview = auth()->user()->hasDoneActivity($activity);
+
+            // Their paid stays that haven't ended yet, so they can add this activity to one
+            $myStays = Reservation::where('user_id', auth()->id())
+                ->whereIn('status', ['confirmed', 'checked_in'])
+                ->with('bookings')
+                ->get()
+                ->filter(function ($reservation) {
+                    $lastDay = $reservation->bookings->where('status', '!=', 'cancelled')->max('check_out');
+                    return $lastDay && ! $lastDay->lt(today());
+                });
         }
 
         return view('activities.show', [
@@ -44,6 +60,8 @@ class ActivityController extends Controller
             'reviews' => $reviews,
             'averageRating' => $averageRating,
             'myReview' => $myReview,
+            'canReview' => $canReview,
+            'myStays' => $myStays,
         ]);
     }
 }

@@ -17,6 +17,11 @@ class ReviewController extends Controller
             abort(404);
         }
 
+        // VERIFIED REVIEWS: only guests who actually did this activity
+        if (! $request->user()->hasDoneActivity($activity)) {
+            abort(403);
+        }
+
         // VALIDATION: rating must be a whole number 1 to 5,
         // and the text is required and can't be longer than 1000 characters.
         // If anything fails, Laravel sends the user back with error messages

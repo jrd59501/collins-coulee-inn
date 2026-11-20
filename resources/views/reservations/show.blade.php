@@ -100,9 +100,52 @@
             @endforeach
         </div>
 
+
+        {{-- Activities on this stay --}}
+        @if ($reservation->activityBookings->isNotEmpty())
+            <div class="mt-4 space-y-4">
+                @foreach ($reservation->activityBookings as $activityBooking)
+                    <div class="p-6 border rounded-lg border-zinc-200 dark:border-zinc-700 {{ $activityBooking->status == 'cancelled' ? 'opacity-60' : '' }}">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h2 class="font-semibold">{{ $activityBooking->activity->name }}</h2>
+                                <p class="mt-1 text-sm">
+                                    {{ $activityBooking->date->format('D, M j') }} at {{ \Carbon\Carbon::parse($activityBooking->start_time)->format('g:i A') }}
+                                </p>
+                                <p class="text-sm text-zinc-500">{{ $activityBooking->people }} {{ $activityBooking->people == 1 ? 'person' : 'people' }}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-medium {{ $activityBooking->status == 'cancelled' ? 'line-through' : '' }}">${{ number_format($activityBooking->total_price, 2) }}</p>
+                                @if ($activityBooking->status == 'cancelled')
+                                    <p class="mt-1 text-sm text-zinc-500">Cancelled</p>
+                                @endif
+                            </div>
+                        </div>
+
+                        @if (isset($activityCancelInfo[$activityBooking->id]))
+                            @php $info = $activityCancelInfo[$activityBooking->id]; @endphp
+                            <div class="flex items-center justify-between pt-4 mt-4 text-sm border-t border-zinc-200 dark:border-zinc-700">
+                                <span class="text-zinc-500">
+                                    {{ $info['is_late'] ? 'Cancelling now keeps your deposit' : 'Free cancellation until '.$info['free_until']->format('M j') }}
+                                </span>
+                                <form method="POST" action="{{ route('activity-bookings.cancel', $activityBooking) }}"
+                                      onsubmit="return confirm(@js('Cancel '.$activityBooking->activity->name.'?'))">
+                                    @csrf
+                                    <button class="text-zinc-500 hover:underline">Cancel activity</button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         <div class="p-6 mt-6 space-y-1 text-sm border rounded-lg border-zinc-200 dark:border-zinc-700">
             <p class="flex justify-between"><span>Rooms</span><span>${{ number_format($reservation->subtotal, 2) }}</span></p>
             <p class="flex justify-between"><span>Lodging tax</span><span>${{ number_format($reservation->tax, 2) }}</span></p>
+            @if ($activities > 0)
+                <p class="flex justify-between"><span>Activities</span><span>${{ number_format($activities, 2) }}</span></p>
+            @endif
             @if ($fees > 0)
                 <p class="flex justify-between"><span>Fees</span><span>${{ number_format($fees, 2) }}</span></p>
             @endif
@@ -148,6 +191,8 @@
                 </form>
             </div>
         @endif
+
+        @include('partials.itinerary')
     </main>
 </body>
 </html>

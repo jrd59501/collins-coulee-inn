@@ -54,12 +54,56 @@ class Reservation extends Model
         return $paid - $refunded;
     }
 
+    // Every fee the inn kept, from rooms and activities
+    public function feesKept(): float
+    {
+        return (float) $this->bookings()->sum('cancel_fee') + (float) $this->activityBookings()->sum('cancel_fee');
+    }
+
+    // Price of the activities still booked on this stay
+    public function activitiesTotal(): float
+    {
+        return (float) $this->activityBookings()->where('status', 'booked')->sum('total_price');
+    }
+
     // Deposit they still owe. Fees the inn kept don't count toward the deposit
     public function depositOwed(): float
     {
-        $feesKept = $this->bookings()->sum('cancel_fee');
-        $owed = $this->deposit - ($this->amountPaid() - $feesKept);
+        $owed = $this->deposit - ($this->amountPaid() - $this->feesKept());
 
         return max(0, round($owed, 2));
+    }
+
+    // The stay day by day: check in, activities, check out. Sorted by time
+    public function itinerary(): array
+    {
+        $days = [];
+
+        foreach ($this->bookings as $booking) {
+            if ($booking->status == 'cancelled') {
+                continue;
+            }
+            $days[$booking->check_in->toDateString()][] = ['time' => '15:00', 'text' => 'Check in, '.$booking->room->name];
+            $days[$booking->check_out->toDateString()][] = ['time' => '11:00', 'text' => 'Check out, '.$booking->room->name];
+        }
+
+        foreach ($this->activityBookings as $activityBooking) {
+            if ($activityBooking->status != 'booked') {
+                continue;
+            }
+            $people = $activityBooking->people.' '.($activityBooking->people == 1 ? 'person' : 'people');
+            $days[$activityBooking->date->toDateString()][] = ['time' => $activityBooking->start_time, 'text' => $activityBooking->activity->name.', '.$people];
+        }
+
+        // Days in order, then each day's plans in time order
+        ksort($days);
+        foreach ($days as $date => $items) {
+            usort($items, function ($a, $b) {
+                return strcmp($a['time'], $b['time']);
+            });
+            $days[$date] = $items;
+        }
+
+        return $days;
     }
 }

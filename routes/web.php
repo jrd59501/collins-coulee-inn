@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityBookingController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
@@ -61,6 +62,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Changing a room's dates
     Route::get('/bookings/{booking}/edit', [BookingController::class, 'edit'])->name('bookings.edit');
     Route::post('/bookings/{booking}/dates', [BookingController::class, 'update'])->name('bookings.update');
+
+    // Adding and cancelling activities on a stay
+    Route::post('/activities/{activity}/book', [ActivityBookingController::class, 'store'])->name('activity-bookings.store');
+    Route::post('/activity-bookings/{activityBooking}/cancel', [ActivityBookingController::class, 'cancel'])->name('activity-bookings.cancel');
 
     // Paying with Stripe
     Route::post('/reservations/{reservation}/pay', [PaymentController::class, 'checkout'])->name('payments.checkout');

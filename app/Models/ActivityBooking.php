@@ -18,6 +18,7 @@ class ActivityBooking extends Model
     protected $casts = [
         'date' => 'date',
         'total_price' => 'decimal:2',
+        'cancel_fee' => 'decimal:2',
     ];
 
     public function reservation(): BelongsTo
@@ -27,6 +28,7 @@ class ActivityBooking extends Model
 
     public function activity(): BelongsTo
     {
-        return $this->belongsTo(Activity::class);
+        // Still show the name even if a manager deleted the activity later
+        return $this->belongsTo(Activity::class)->withTrashed();
     }
 }

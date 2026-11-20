@@ -46,20 +46,24 @@ class BookingCanceller
     // How much of what they paid counts toward this one room
     public function paidShare(Booking $booking): float
     {
-        $reservation = $booking->reservation;
+        return $this->paidShareFor($booking->reservation, (float) $booking->total_price);
+    }
 
-        // Money they've paid that's still sitting on rooms they haven't cancelled.
-        // Fees the inn already kept (from cancelling or removing nights) don't count
-        $feesKept = $reservation->bookings()->sum('cancel_fee');
-        $moneyOnRooms = $reservation->amountPaid() - $feesKept;
+    // How much of what they paid counts toward one thing on the reservation (a room or an activity)
+    public function paidShareFor(Reservation $reservation, float $price): float
+    {
+        // Money they've paid that's still sitting on things they haven't cancelled.
+        // Fees the inn already kept don't count
+        $moneyOnStay = $reservation->amountPaid() - $reservation->feesKept();
 
-        // Split that money between the rooms by price. A $362 room out of $724 gets half
+        // Split that money by price. A $362 room out of $724 of stuff gets half
         $roomsTotal = $reservation->bookings()->where('status', '!=', 'cancelled')->sum('total_price');
-        if ($roomsTotal == 0) {
+        $everything = $roomsTotal + $reservation->activitiesTotal();
+        if ($everything == 0) {
             return 0;
         }
 
-        return round($moneyOnRooms * $booking->total_price / $roomsTotal, 2);
+        return round($moneyOnStay * $price / $everything, 2);
     }
 
     // Cancels the room, refunds their card, and updates the reservation totals
@@ -121,11 +125,13 @@ class BookingCanceller
         $payment->save();
     }
 
-    // Re-adds the money using only the rooms that are still booked
-    private function updateTotals(Reservation $reservation): void
+    // Re-adds the money using only the rooms and activities that are still booked.
+    // Pass false to leave the deposit alone
+    public function updateTotals(Reservation $reservation, bool $resetDeposit = true): void
     {
         $activeRooms = $reservation->bookings()->where('status', '!=', 'cancelled')->get();
-        $feesKept = $reservation->bookings()->sum('cancel_fee');
+        $feesKept = $reservation->feesKept();
+        $activities = $reservation->activitiesTotal();
 
         $taxRate = (float) Setting::get('tax_rate', 8);
         $depositPercent = (float) Setting::get('deposit_percent', 20);
@@ -135,9 +141,11 @@ class BookingCanceller
 
         $reservation->subtotal = $subtotal;
         $reservation->tax = $tax;
-        $reservation->deposit = round($subtotal * $depositPercent / 100, 2);
-        // Fees kept stay on the bill so the balance still adds up
-        $reservation->total = $subtotal + $tax + $feesKept;
+        if ($resetDeposit) {
+            $reservation->deposit = round(($subtotal + $activities) * $depositPercent / 100, 2);
+        }
+        // Fees kept stay on the bill so the balance still adds up. Activities have no lodging tax
+        $reservation->total = $subtotal + $tax + $activities + $feesKept;
 
         // No rooms left means the whole reservation is cancelled
         if ($activeRooms->count() == 0) {

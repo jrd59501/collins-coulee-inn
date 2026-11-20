@@ -76,6 +76,19 @@ class User extends Authenticatable implements PasskeyUser
         return $this->role === 'manager';
     }
 
+    // Did this person actually do this activity? Only they can review it
+    public function hasDoneActivity(Activity $activity): bool
+    {
+        return ActivityBooking::where('activity_id', $activity->id)
+            ->where('status', 'booked')
+            ->where('date', '<=', today()->toDateString())
+            ->whereHas('reservation', function ($reservation) {
+                $reservation->where('user_id', $this->id)
+                    ->whereIn('status', ['confirmed', 'checked_in', 'checked_out']);
+            })
+            ->exists();
+    }
+
     // Is this person staff (front desk or manager)?
     public function isStaff(): bool
     {

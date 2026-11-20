@@ -118,9 +118,22 @@ class ReservationController extends Controller
         }
 
         // Get the rooms too, so the page doesn't ask the database once per room
-        $reservation->load('bookings.room');
+        $reservation->load('bookings.room', 'activityBookings.activity');
 
         $paid = $reservation->amountPaid();
+
+        // For each activity that can still be cancelled, the last free day and what they'd get back
+        $activityCancelInfo = [];
+        $windowDays = (int) Setting::get('cancel_window_days', 3);
+        foreach ($reservation->activityBookings as $activityBooking) {
+            if ($activityBooking->status == 'booked' && ! $activityBooking->date->lt(today())) {
+                $freeUntil = $activityBooking->date->copy()->subDays($windowDays);
+                $activityCancelInfo[$activityBooking->id] = [
+                    'free_until' => $freeUntil,
+                    'is_late' => today()->gt($freeUntil),
+                ];
+            }
+        }
 
         // For each room that can still be cancelled, work out the fee and refund
         $cancelInfo = [];
@@ -137,7 +150,9 @@ class ReservationController extends Controller
             'paid' => $paid,
             'balance' => $reservation->total - $paid,
             // Every fee the inn kept, from cancelling or removing nights
-            'fees' => $reservation->bookings->sum('cancel_fee'),
+            'fees' => $reservation->feesKept(),
+            'activities' => $reservation->activitiesTotal(),
+            'activityCancelInfo' => $activityCancelInfo,
             'depositOwed' => $reservation->status == 'confirmed' ? $reservation->depositOwed() : 0,
             'cancelInfo' => $cancelInfo,
         ]);

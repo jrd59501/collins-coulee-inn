@@ -99,6 +99,8 @@
             </form>
         @endif
 
+        @include('partials.itinerary')
+
         {{-- Every payment and refund, newest first --}}
         @if ($reservation->payments->isNotEmpty())
             <h2 class="mt-10 font-semibold">Payments</h2>

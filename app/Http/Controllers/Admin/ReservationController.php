@@ -144,7 +144,7 @@ class ReservationController extends Controller
     // The desk's view of a reservation: guest info, money, and check in or out
     public function show(Reservation $reservation)
     {
-        $reservation->load('bookings.room', 'payments');
+        $reservation->load('bookings.room', 'payments', 'activityBookings.activity');
 
         $paid = $reservation->amountPaid();
         $balance = round($reservation->total - $paid, 2);

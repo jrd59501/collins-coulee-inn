@@ -35,6 +35,69 @@
         {{-- Full description --}}
         <p class="mt-6 leading-relaxed text-zinc-700 dark:text-zinc-300">{{ $activity->description }}</p>
 
+        {{-- Booking. Online activities get a form, the rest say how to book --}}
+        <div class="p-5 mt-8 border rounded-lg border-zinc-200 dark:border-zinc-700">
+            @if (! $activity->book_online)
+                <p class="font-medium">
+                    @if ($activity->contact_phone)
+                        Call {{ $activity->contact_phone }} to book.
+                    @else
+                        Ask the front desk to set this up.
+                    @endif
+                </p>
+            @elseif (! auth()->check())
+                <p><a href="{{ route('login') }}" class="underline">Log in</a> to book.</p>
+            @elseif ($myStays->isEmpty())
+                <p>Book a <a href="{{ route('rooms.index') }}" class="underline">room</a> first, then add this to your stay.</p>
+            @else
+                <h2 class="font-semibold">Book</h2>
+                <p class="mt-1 text-sm text-zinc-500">
+                    {{ implode(' or ', array_map(function ($time) { return \Carbon\Carbon::parse($time)->format('g:i A'); }, $activity->start_times ?? [])) }},
+                    {{ $activity->duration_minutes }} minutes, up to {{ $activity->capacity }} people
+                </p>
+
+                @php $input = 'block w-full px-3 py-2 mt-1 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800'; @endphp
+
+                <form method="POST" action="{{ route('activity-bookings.store', $activity) }}" class="grid gap-4 mt-4 sm:grid-cols-2">
+                    @csrf
+                    <label class="text-sm sm:col-span-2">Stay
+                        <select name="reservation_id" class="{{ $input }}">
+                            @foreach ($myStays as $stay)
+                                <option value="{{ $stay->id }}" @selected(old('reservation_id') == $stay->id)>
+                                    {{ $stay->bookings->where('status', '!=', 'cancelled')->min('check_in')->format('M j') }}
+                                    to {{ $stay->bookings->where('status', '!=', 'cancelled')->max('check_out')->format('M j, Y') }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="text-sm">Day
+                        <input type="date" name="date" value="{{ old('date') }}" min="{{ today()->toDateString() }}" required class="{{ $input }}">
+                    </label>
+                    <label class="text-sm">Time
+                        <select name="start_time" class="{{ $input }}">
+                            @foreach ($activity->start_times ?? [] as $time)
+                                <option value="{{ $time }}" @selected(old('start_time') == $time)>{{ \Carbon\Carbon::parse($time)->format('g:i A') }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="text-sm">People
+                        <input type="number" name="people" value="{{ old('people', 2) }}" min="1" max="{{ $activity->capacity }}" required class="{{ $input }}">
+                    </label>
+                    <div class="flex items-end">
+                        <button class="w-full px-4 py-2 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">Add to my stay</button>
+                    </div>
+                </form>
+
+                @if ($errors->hasAny(['reservation_id', 'date', 'start_time', 'people']))
+                    <div class="mt-3 text-sm text-red-600">
+                        @foreach (['reservation_id', 'date', 'start_time', 'people'] as $field)
+                            @error($field) <p>{{ $message }}</p> @enderror
+                        @endforeach
+                    </div>
+                @endif
+            @endif
+        </div>
+
         {{-- Reviews --}}
         <h2 class="mt-12 text-xl font-semibold">Reviews</h2>
         {{-- Message after saving or deleting, like "Your review was saved." --}}
@@ -44,8 +107,8 @@
             </p>
         @endif
 
-        {{-- @auth shows this part only to logged in users --}}
-        @auth
+        {{-- Only guests who did this activity get the form --}}
+        @if ($canReview)
             <form method="POST" action="{{ route('reviews.store', $activity) }}" class="p-5 mt-6 border rounded-lg border-zinc-200 dark:border-zinc-700">
                 {{-- Hidden security code so other sites can't fake this form --}}
                 @csrf
@@ -91,11 +154,9 @@
                 </form>
             @endif
         @else
-            {{-- What visitors see instead of the form --}}
-            <p class="mt-4 text-sm">
-                <a href="{{ route('login') }}" class="underline">Log in</a> to write a review.
-            </p>
-        @endauth
+            {{-- Everyone else sees this instead of the form --}}
+            <p class="mt-4 text-sm text-zinc-500">Reviews are from guests who did this activity.</p>
+        @endif
         @forelse ($reviews as $review)
             <div class="py-5 border-b border-zinc-200 dark:border-zinc-700">
                 <div class="flex items-center justify-between">

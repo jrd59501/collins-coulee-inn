@@ -28,6 +28,13 @@ class BookingController extends Controller
                 ->withErrors(['cancel' => 'This room can\'t be cancelled online. Call the front desk.']);
         }
 
+        // Cancelling the last room would leave activities with no stay
+        $roomsLeft = $reservation->bookings()->where('status', '!=', 'cancelled')->count();
+        if ($roomsLeft == 1 && $reservation->activityBookings()->where('status', 'booked')->exists()) {
+            return redirect()->route('reservations.show', $reservation)
+                ->withErrors(['cancel' => 'Cancel your activities first, then the room.']);
+        }
+
         $result = $canceller->cancel($booking);
 
         $message = $booking->room->name.' cancelled.';
