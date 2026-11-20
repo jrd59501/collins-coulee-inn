@@ -3,7 +3,7 @@
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RoomController;
-
+use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');

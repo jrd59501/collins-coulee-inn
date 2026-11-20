@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Builder;
 
 class Room extends Model
 {
@@ -33,13 +33,14 @@ class Room extends Model
     {
         return $this->hasMany(Booking::class);
     }
-        // The maintenance log for this room
+
+    // The maintenance log for this room
     public function blocks(): HasMany
     {
         return $this->hasMany(RoomBlock::class);
     }
-        // Lets us write Room::availableBetween($checkIn, $checkOut) to get only open rooms.
-    // A method that starts with "scope" adds to a query like this
+
+    // Lets us write Room::availableBetween($checkIn, $checkOut) to get only open rooms
     public function scopeAvailableBetween(Builder $query, string $checkIn, string $checkOut): void
     {
         $query
@@ -47,7 +48,7 @@ class Room extends Model
             ->whereDoesntHave('bookings', function ($bookings) use ($checkIn, $checkOut) {
                 $bookings->where('check_in', '<', $checkOut)
                     ->where('check_out', '>', $checkIn)
-                    ->where('status', '!=', 'canceled')
+                    ->where('status', '!=', 'cancelled')
                     ->whereHas('reservation', function ($reservation) {
                         $reservation->where(function ($status) {
                             $status->whereIn('status', ['confirmed', 'checked_in'])
