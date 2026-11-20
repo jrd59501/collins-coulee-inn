@@ -41,11 +41,16 @@ class Room extends Model
     }
 
     // Lets us write Room::availableBetween($checkIn, $checkOut) to get only open rooms
-    public function scopeAvailableBetween(Builder $query, string $checkIn, string $checkOut): void
+    // $ignoreBookingId lets a booking skip itself when we're changing its dates
+    public function scopeAvailableBetween(Builder $query, string $checkIn, string $checkOut, ?int $ignoreBookingId = null): void
     {
         $query
             // No real booking that overlaps these dates
-            ->whereDoesntHave('bookings', function ($bookings) use ($checkIn, $checkOut) {
+            ->whereDoesntHave('bookings', function ($bookings) use ($checkIn, $checkOut, $ignoreBookingId) {
+                if ($ignoreBookingId) {
+                    $bookings->where('bookings.id', '!=', $ignoreBookingId);
+                }
+
                 $bookings->where('check_in', '<', $checkOut)
                     ->where('check_out', '>', $checkIn)
                     ->where('status', '!=', 'cancelled')
@@ -68,8 +73,8 @@ class Room extends Model
     }
 
     // true or false: is this one room open for these dates?
-    public function isAvailable(string $checkIn, string $checkOut): bool
+    public function isAvailable(string $checkIn, string $checkOut, ?int $ignoreBookingId = null): bool
     {
-        return Room::where('id', $this->id)->availableBetween($checkIn, $checkOut)->exists();
+        return Room::where('id', $this->id)->availableBetween($checkIn, $checkOut, $ignoreBookingId)->exists();
     }
 }

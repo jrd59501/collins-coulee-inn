@@ -17,17 +17,23 @@ class PaymentController extends Controller
             abort(403);
         }
 
-        // Can only pay a reservation that's still being held
-        if ($reservation->status != 'pending' || $reservation->expires_at->isPast()) {
-            return redirect()->route('reservations.show', $reservation)
-                ->withErrors(['payment' => 'This reservation can\'t be paid right now.']);
-        }
-
         $data = $request->validate([
             'type' => ['required', 'in:deposit,full'],
         ]);
 
-        if ($data['type'] == 'deposit') {
+        // Two times they can pay online: the rooms are still held, or they added nights and owe more deposit
+        $isHeld = $reservation->status == 'pending' && $reservation->expires_at->isFuture();
+        $owesDeposit = $reservation->status == 'confirmed' && $reservation->depositOwed() > 0;
+
+        if (! $isHeld && ! $owesDeposit) {
+            return redirect()->route('reservations.show', $reservation)
+                ->withErrors(['payment' => 'This reservation can\'t be paid right now.']);
+        }
+
+        if ($owesDeposit) {
+            $amount = $reservation->depositOwed();
+            $name = 'Reservation #'.$reservation->id.' extra deposit';
+        } elseif ($data['type'] == 'deposit') {
             $amount = $reservation->deposit;
             $name = 'Reservation #'.$reservation->id.' deposit';
         } else {
@@ -36,8 +42,10 @@ class PaymentController extends Controller
         }
 
         // Stripe gives guests up to 31 minutes to pay, so hold the rooms that long too
-        $reservation->expires_at = now()->addMinutes(31);
-        $reservation->save();
+        if ($isHeld) {
+            $reservation->expires_at = now()->addMinutes(31);
+            $reservation->save();
+        }
 
         $stripe = new StripeClient(config('services.stripe.secret'));
 

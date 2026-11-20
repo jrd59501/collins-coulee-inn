@@ -53,4 +53,13 @@ class Reservation extends Model
 
         return $paid - $refunded;
     }
+
+    // Deposit they still owe. Fees the inn kept don't count toward the deposit
+    public function depositOwed(): float
+    {
+        $feesKept = $this->bookings()->sum('cancel_fee');
+        $owed = $this->deposit - ($this->amountPaid() - $feesKept);
+
+        return max(0, round($owed, 2));
+    }
 }

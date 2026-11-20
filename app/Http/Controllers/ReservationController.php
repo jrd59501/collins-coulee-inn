@@ -136,7 +136,9 @@ class ReservationController extends Controller
             'reservation' => $reservation,
             'paid' => $paid,
             'balance' => $reservation->total - $paid,
-            'fees' => $reservation->bookings->where('status', 'cancelled')->sum('cancel_fee'),
+            // Every fee the inn kept, from cancelling or removing nights
+            'fees' => $reservation->bookings->sum('cancel_fee'),
+            'depositOwed' => $reservation->status == 'confirmed' ? $reservation->depositOwed() : 0,
             'cancelInfo' => $cancelInfo,
         ]);
     }

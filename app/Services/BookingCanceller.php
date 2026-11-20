@@ -23,17 +23,7 @@ class BookingCanceller
         $freeUntil = $booking->check_in->copy()->subDays($windowDays);
         $isLate = today()->gt($freeUntil);
 
-        // Money they've paid that's still sitting on rooms they haven't cancelled.
-        // Fees already kept from cancelled rooms don't count
-        $feesKept = $reservation->bookings()->where('status', 'cancelled')->sum('cancel_fee');
-        $moneyOnRooms = $reservation->amountPaid() - $feesKept;
-
-        // Split that money between the rooms by price. A $362 room out of $724 gets half
-        $roomsTotal = $reservation->bookings()->where('status', '!=', 'cancelled')->sum('total_price');
-        $share = 0;
-        if ($roomsTotal > 0) {
-            $share = round($moneyOnRooms * $booking->total_price / $roomsTotal, 2);
-        }
+        $share = $this->paidShare($booking);
 
         $fee = 0;
         if ($isLate) {
@@ -53,6 +43,25 @@ class BookingCanceller
         ];
     }
 
+    // How much of what they paid counts toward this one room
+    public function paidShare(Booking $booking): float
+    {
+        $reservation = $booking->reservation;
+
+        // Money they've paid that's still sitting on rooms they haven't cancelled.
+        // Fees the inn already kept (from cancelling or removing nights) don't count
+        $feesKept = $reservation->bookings()->sum('cancel_fee');
+        $moneyOnRooms = $reservation->amountPaid() - $feesKept;
+
+        // Split that money between the rooms by price. A $362 room out of $724 gets half
+        $roomsTotal = $reservation->bookings()->where('status', '!=', 'cancelled')->sum('total_price');
+        if ($roomsTotal == 0) {
+            return 0;
+        }
+
+        return round($moneyOnRooms * $booking->total_price / $roomsTotal, 2);
+    }
+
     // Cancels the room, refunds their card, and updates the reservation totals
     public function cancel(Booking $booking): array
     {
@@ -62,7 +71,8 @@ class BookingCanceller
         // If Stripe fails, none of the database changes save
         DB::transaction(function () use ($booking, $reservation, $preview) {
             $booking->status = 'cancelled';
-            $booking->cancel_fee = $preview['fee'];
+            // Add to any fee already kept on this room, like from removing a night
+            $booking->cancel_fee = $booking->cancel_fee + $preview['fee'];
             $booking->cancelled_at = now();
             $booking->save();
 
@@ -77,7 +87,7 @@ class BookingCanceller
     }
 
     // Sends money back to their card and saves a refund row
-    private function refund(Reservation $reservation, float $amount, string $note): void
+    public function refund(Reservation $reservation, float $amount, string $note): void
     {
         $payment = new Payment();
         $payment->reservation_id = $reservation->id;
@@ -115,7 +125,7 @@ class BookingCanceller
     private function updateTotals(Reservation $reservation): void
     {
         $activeRooms = $reservation->bookings()->where('status', '!=', 'cancelled')->get();
-        $feesKept = $reservation->bookings()->where('status', 'cancelled')->sum('cancel_fee');
+        $feesKept = $reservation->bookings()->sum('cancel_fee');
 
         $taxRate = (float) Setting::get('tax_rate', 8);
         $depositPercent = (float) Setting::get('deposit_percent', 20);

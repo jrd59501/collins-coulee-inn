@@ -38,6 +38,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Cancelling one room in a reservation
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
 
+    // Changing a room's dates
+    Route::get('/bookings/{booking}/edit', [BookingController::class, 'edit'])->name('bookings.edit');
+    Route::post('/bookings/{booking}/dates', [BookingController::class, 'update'])->name('bookings.update');
+
     // Paying with Stripe
     Route::post('/reservations/{reservation}/pay', [PaymentController::class, 'checkout'])->name('payments.checkout');
     Route::get('/payments/success', [PaymentController::class, 'success'])->name('payments.success');

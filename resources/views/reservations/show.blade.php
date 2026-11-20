@@ -83,10 +83,17 @@
                                 @endif
                             </span>
 
-                            <form method="POST" action="{{ route('bookings.cancel', $booking) }}" onsubmit="return confirm(@js($confirmMessage))">
-                                @csrf
-                                <button class="text-zinc-500 hover:underline">Cancel room</button>
-                            </form>
+                            <div class="flex items-center gap-4">
+                                {{-- Paid rooms outside the 3 day window can move dates --}}
+                                @if ($reservation->status == 'confirmed' && ! $info['is_late'])
+                                    <a href="{{ route('bookings.edit', $booking) }}" class="text-zinc-500 hover:underline">Change dates</a>
+                                @endif
+
+                                <form method="POST" action="{{ route('bookings.cancel', $booking) }}" onsubmit="return confirm(@js($confirmMessage))">
+                                    @csrf
+                                    <button class="text-zinc-500 hover:underline">Cancel room</button>
+                                </form>
+                            </div>
                         </div>
                     @endif
                 </div>
@@ -97,7 +104,7 @@
             <p class="flex justify-between"><span>Rooms</span><span>${{ number_format($reservation->subtotal, 2) }}</span></p>
             <p class="flex justify-between"><span>Lodging tax</span><span>${{ number_format($reservation->tax, 2) }}</span></p>
             @if ($fees > 0)
-                <p class="flex justify-between"><span>Cancellation fees</span><span>${{ number_format($fees, 2) }}</span></p>
+                <p class="flex justify-between"><span>Fees</span><span>${{ number_format($fees, 2) }}</span></p>
             @endif
             <p class="flex justify-between font-semibold"><span>Total</span><span>${{ number_format($reservation->total, 2) }}</span></p>
 
@@ -109,6 +116,17 @@
                 <p class="flex justify-between text-zinc-500"><span>Deposit (20%)</span><span>${{ number_format($reservation->deposit, 2) }}</span></p>
             @endif
         </div>
+
+        {{-- After adding nights, they may owe more deposit --}}
+        @if ($depositOwed > 0)
+            <form method="POST" action="{{ route('payments.checkout', $reservation) }}" class="mt-6">
+                @csrf
+                <input type="hidden" name="type" value="deposit">
+                <button class="w-full px-4 py-3 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
+                    Pay extra deposit ${{ number_format($depositOwed, 2) }}
+                </button>
+            </form>
+        @endif
 
         {{-- Pay buttons only show while the rooms are still held --}}
         @if ($reservation->status == 'pending' && $reservation->expires_at->isFuture())
