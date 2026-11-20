@@ -8,6 +8,10 @@
 
             {{-- Logged in: their bookings, the cart, and log out. Not logged in: log in --}}
             @auth
+                {{-- Only staff see the front desk link --}}
+                @if (auth()->user()->isStaff())
+                    <a href="{{ route('admin.front-desk') }}" class="hover:underline">Front desk</a>
+                @endif
                 <a href="{{ route('reservations.index') }}" class="hover:underline">My bookings</a>
                 <a href="{{ route('cart.index') }}" class="hover:underline">
                     Cart ({{ count(session('cart', [])) }})

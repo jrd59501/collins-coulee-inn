@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\Admin\FrontDeskController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\PaymentController;
@@ -19,7 +20,14 @@ Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show')
 
 // LOGGED IN ONLY: Laravel sends visitors to the login page first
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    // After logging in, staff go to the front desk and guests go to their bookings
+    Route::get('dashboard', function () {
+        if (auth()->user()->isStaff()) {
+            return redirect()->route('admin.front-desk');
+        }
+
+        return redirect()->route('reservations.index');
+    })->name('dashboard');
 
     // Writing and deleting reviews
     Route::post('/activities/{activity}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
@@ -45,6 +53,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Paying with Stripe
     Route::post('/reservations/{reservation}/pay', [PaymentController::class, 'checkout'])->name('payments.checkout');
     Route::get('/payments/success', [PaymentController::class, 'success'])->name('payments.success');
+});
+
+// STAFF ONLY: front desk and managers
+Route::middleware(['auth', 'role:staff'])->prefix('admin')->group(function () {
+    Route::get('/', [FrontDeskController::class, 'index'])->name('admin.front-desk');
 });
 
 require __DIR__.'/settings.php';
