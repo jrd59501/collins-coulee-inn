@@ -8,6 +8,21 @@
     <main class="max-w-3xl px-6 py-12 mx-auto">
         <h1 class="text-3xl font-semibold">Reservation #{{ $reservation->id }}</h1>
 
+        {{-- Shows after they pay --}}
+        @if (session('status'))
+            <p class="p-4 mt-6 text-sm border rounded-md border-green-300 bg-green-50 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-200">
+                {{ session('status') }}
+            </p>
+        @endif
+
+        @if ($errors->any())
+            <div class="mt-4 text-sm text-red-600">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
         {{-- Pending means it's held but not paid. Once the time runs out, the rooms open back up --}}
         @if ($reservation->status == 'pending' && $reservation->expires_at->isFuture())
             <p class="p-4 mt-6 text-sm border rounded-md border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
@@ -39,8 +54,36 @@
             <p class="flex justify-between"><span>Rooms</span><span>${{ number_format($reservation->subtotal, 2) }}</span></p>
             <p class="flex justify-between"><span>Lodging tax</span><span>${{ number_format($reservation->tax, 2) }}</span></p>
             <p class="flex justify-between font-semibold"><span>Total</span><span>${{ number_format($reservation->total, 2) }}</span></p>
-            <p class="flex justify-between text-zinc-500"><span>Deposit (20%)</span><span>${{ number_format($reservation->deposit, 2) }}</span></p>
+
+            {{-- Before paying, show the deposit. After paying, show what's paid and what's left --}}
+            @if ($paid > 0)
+                <p class="flex justify-between text-zinc-500"><span>Paid</span><span>${{ number_format($paid, 2) }}</span></p>
+                <p class="flex justify-between font-semibold"><span>Due at check-in</span><span>${{ number_format($balance, 2) }}</span></p>
+            @else
+                <p class="flex justify-between text-zinc-500"><span>Deposit (20%)</span><span>${{ number_format($reservation->deposit, 2) }}</span></p>
+            @endif
         </div>
+
+        {{-- Pay buttons only show while the rooms are still held --}}
+        @if ($reservation->status == 'pending' && $reservation->expires_at->isFuture())
+            <div class="flex gap-4 mt-6">
+                <form method="POST" action="{{ route('payments.checkout', $reservation) }}" class="flex-1">
+                    @csrf
+                    <input type="hidden" name="type" value="deposit">
+                    <button class="w-full px-4 py-3 text-white rounded-md bg-zinc-900 dark:bg-white dark:text-zinc-900">
+                        Pay deposit ${{ number_format($reservation->deposit, 2) }}
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ route('payments.checkout', $reservation) }}" class="flex-1">
+                    @csrf
+                    <input type="hidden" name="type" value="full">
+                    <button class="w-full px-4 py-3 border rounded-md border-zinc-300 dark:border-zinc-700">
+                        Pay in full ${{ number_format($reservation->total, 2) }}
+                    </button>
+                </form>
+            </div>
+        @endif
     </main>
 </body>
 </html>

@@ -101,8 +101,13 @@ class ReservationController extends Controller
         // Get the rooms too, so the page doesn't ask the database once per room
         $reservation->load('bookings.room');
 
+        // Add up everything they've paid so far
+        $paid = $reservation->payments()->where('status', 'paid')->sum('amount');
+
         return view('reservations.show', [
             'reservation' => $reservation,
+            'paid' => $paid,
+            'balance' => $reservation->total - $paid,
         ]);
     }
 }
