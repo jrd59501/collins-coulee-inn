@@ -146,6 +146,9 @@
             @if ($activities > 0)
                 <p class="flex justify-between"><span>Activities</span><span>${{ number_format($activities, 2) }}</span></p>
             @endif
+            @foreach ($charges as $charge)
+                <p class="flex justify-between"><span>{{ $charge->description }}</span><span>${{ number_format($charge->amount, 2) }}</span></p>
+            @endforeach
             @if ($fees > 0)
                 <p class="flex justify-between"><span>Fees</span><span>${{ number_format($fees, 2) }}</span></p>
             @endif
@@ -155,7 +158,7 @@
             @if ($paid > 0)
                 <p class="flex justify-between text-zinc-500"><span>Paid</span><span>${{ number_format($paid, 2) }}</span></p>
                 <p class="flex justify-between font-semibold"><span>Due at check-in</span><span>${{ number_format($balance, 2) }}</span></p>
-            @else
+            @elseif ($reservation->status == 'pending')
                 <p class="flex justify-between text-zinc-500"><span>Deposit (20%)</span><span>${{ number_format($reservation->deposit, 2) }}</span></p>
             @endif
         </div>

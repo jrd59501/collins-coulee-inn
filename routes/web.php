@@ -5,6 +5,8 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FrontDeskController;
+use App\Http\Controllers\Admin\MaintenanceController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TrashController;
@@ -86,6 +88,17 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->group(function () {
     Route::post('/reservations/{reservation}/check-in', [AdminReservationController::class, 'checkIn'])->name('admin.reservations.check-in');
     Route::post('/reservations/{reservation}/check-out', [AdminReservationController::class, 'checkOut'])->name('admin.reservations.check-out');
 
+    // Extras, no-shows, and rebooking
+    Route::post('/reservations/{reservation}/charges', [AdminReservationController::class, 'addCharge'])->name('admin.reservations.charges');
+    Route::post('/reservations/{reservation}/no-show', [AdminReservationController::class, 'noShow'])->name('admin.reservations.no-show');
+    Route::post('/reservations/{reservation}/rebook', [AdminReservationController::class, 'rebook'])->name('admin.reservations.rebook');
+
+    // Maintenance: block rooms for repairs and keep a log
+    Route::get('/rooms', [MaintenanceController::class, 'index'])->name('admin.rooms.index');
+    Route::get('/rooms/{room}', [MaintenanceController::class, 'show'])->name('admin.rooms.show');
+    Route::post('/rooms/{room}/blocks', [MaintenanceController::class, 'store'])->name('admin.rooms.blocks.store');
+    Route::post('/blocks/{block}/fix', [MaintenanceController::class, 'fix'])->name('admin.blocks.fix');
+
     // Activities: front desk can see them all and hide or show them
     Route::get('/activities', [AdminActivityController::class, 'index'])->name('admin.activities.index');
     Route::post('/activities/{activity}/toggle', [AdminActivityController::class, 'toggle'])->name('admin.activities.toggle');
@@ -122,6 +135,9 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->group(function () {
         // Trash
         Route::get('/trash', [TrashController::class, 'index'])->name('admin.trash.index');
         Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])->name('admin.trash.restore');
+
+        // Monthly reports
+        Route::get('/reports', [ReportController::class, 'index'])->name('admin.reports.index');
     });
 });
 

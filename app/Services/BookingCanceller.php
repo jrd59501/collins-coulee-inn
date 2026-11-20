@@ -26,7 +26,12 @@ class BookingCanceller
         $share = $this->paidShare($booking);
 
         $fee = 0;
-        if ($isLate) {
+
+        // A rebooked no-show keeps the deposit no matter when they cancel
+        if ($reservation->keeps_deposit) {
+            $isLate = true;
+            $fee = $share;
+        } elseif ($isLate) {
             $calculator = new PriceCalculator();
             $oneNight = $calculator->nightPrice($booking->room, $booking->check_in);
             $fee = round($oneNight * $latePercent / 100, 2);
@@ -145,7 +150,7 @@ class BookingCanceller
             $reservation->deposit = round(($subtotal + $activities) * $depositPercent / 100, 2);
         }
         // Fees kept stay on the bill so the balance still adds up. Activities have no lodging tax
-        $reservation->total = $subtotal + $tax + $activities + $feesKept;
+        $reservation->total = $subtotal + $tax + $activities + $feesKept + $reservation->chargesTotal();
 
         // No rooms left means the whole reservation is cancelled
         if ($activeRooms->count() == 0) {

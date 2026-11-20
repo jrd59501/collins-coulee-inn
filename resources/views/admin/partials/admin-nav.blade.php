@@ -3,6 +3,7 @@
     $links = [
         'admin.front-desk' => 'Front desk',
         'admin.activities.index' => 'Activities',
+        'admin.rooms.index' => 'Rooms',
     ];
 
     if (auth()->user()->isManager()) {
@@ -10,6 +11,7 @@
         $links['admin.staff.index'] = 'Staff';
         $links['admin.settings.index'] = 'Settings';
         $links['admin.trash.index'] = 'Trash';
+        $links['admin.reports.index'] = 'Reports';
     }
 @endphp
 

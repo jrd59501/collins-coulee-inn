@@ -137,7 +137,7 @@ class BookingChanger
 
             $reservation->subtotal = $subtotal;
             $reservation->tax = $tax;
-            $reservation->total = $subtotal + $tax + $activities + $feesKept;
+            $reservation->total = $subtotal + $tax + $activities + $feesKept + $reservation->chargesTotal();
             // The deposit goes up when they add more than one night.
             // If they took nights off, it can come down, but never above 20% of the rooms
             $depositPercent = (float) Setting::get('deposit_percent', 20);

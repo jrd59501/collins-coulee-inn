@@ -23,6 +23,7 @@ class Reservation extends Model
         'total' => 'decimal:2',
         'deposit' => 'decimal:2',
         'expires_at' => 'datetime',
+        'keeps_deposit' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -52,6 +53,17 @@ class Reservation extends Model
         $refunded = $this->payments()->where('status', 'paid')->where('type', 'refund')->sum('amount');
 
         return $paid - $refunded;
+    }
+
+    // Extras the front desk added, like early check-in
+    public function charges(): HasMany
+    {
+        return $this->hasMany(Charge::class);
+    }
+
+    public function chargesTotal(): float
+    {
+        return (float) $this->charges()->sum('amount');
     }
 
     // Every fee the inn kept, from rooms and activities

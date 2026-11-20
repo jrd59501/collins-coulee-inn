@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Charge;
 use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\Room;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\PriceCalculator;
 use Carbon\Carbon;
@@ -144,7 +146,7 @@ class ReservationController extends Controller
     // The desk's view of a reservation: guest info, money, and check in or out
     public function show(Reservation $reservation)
     {
-        $reservation->load('bookings.room', 'payments', 'activityBookings.activity');
+        $reservation->load('bookings.room', 'payments', 'activityBookings.activity', 'charges');
 
         $paid = $reservation->amountPaid();
         $balance = round($reservation->total - $paid, 2);
@@ -158,6 +160,8 @@ class ReservationController extends Controller
             'balance' => $balance,
             'canCheckIn' => $reservation->status == 'confirmed' && $firstDay && ! $firstDay->isFuture() && $balance <= 0,
             'arrivesToday' => $reservation->status == 'confirmed' && $firstDay && ! $firstDay->isFuture(),
+            // If this no-show got rebooked, link to the new one
+            'rebookedTo' => Reservation::where('rebooked_from_id', $reservation->id)->first(),
         ]);
     }
 
@@ -214,6 +218,141 @@ class ReservationController extends Controller
         $reservation->save();
 
         return redirect()->route('admin.front-desk')->with('status', $reservation->guest_name.' checked out.');
+    }
+
+    // Adds early check-in or late check-out to the bill with one click
+    public function addCharge(Request $request, Reservation $reservation)
+    {
+        if (! in_array($reservation->status, ['confirmed', 'checked_in'])) {
+            return back()->withErrors(['charge' => 'Extras can only be added to current stays.']);
+        }
+
+        $data = $request->validate([
+            'type' => ['required', 'in:early_checkin,late_checkout'],
+        ]);
+
+        // The price comes from Settings so the manager can change it
+        if ($data['type'] == 'early_checkin') {
+            $description = 'Early check-in';
+            $amount = (float) Setting::get('early_checkin_fee', 25);
+        } else {
+            $description = 'Late check-out';
+            $amount = (float) Setting::get('late_checkout_fee', 25);
+        }
+
+        $this->addToBill($reservation, $description, $amount);
+
+        return back()->with('status', $description.' added. $'.number_format($amount, 2).' is on the bill.');
+    }
+
+    // Guest never showed up. Keep what they paid and free the rooms
+    public function noShow(Reservation $reservation)
+    {
+        $firstDay = $reservation->bookings()->where('status', '!=', 'cancelled')->min('check_in');
+
+        if ($reservation->status != 'confirmed' || Carbon::parse($firstDay)->isFuture()) {
+            return back()->withErrors(['no_show' => 'Only today\'s arrivals can be marked no-show.']);
+        }
+
+        // The inn keeps the deposit, and they don't owe anything more
+        $reservation->status = 'no_show';
+        $reservation->total = $reservation->amountPaid();
+        $reservation->save();
+
+        return back()->with('status', 'Marked no-show. The deposit is kept and the rooms are open again. Reach out to the guest.');
+    }
+
+    // Rebooks a no-show: same rooms, new dates, deposit moves over, plus the rebooking fee
+    public function rebook(Request $request, Reservation $reservation, PriceCalculator $calculator)
+    {
+        if ($reservation->status != 'no_show') {
+            abort(404);
+        }
+
+        $request->merge(['guests' => $reservation->bookings->max('guests')]);
+        $search = $this->validateDates($request);
+        $oldRooms = $reservation->bookings()->where('status', '!=', 'cancelled')->get();
+
+        $newReservation = DB::transaction(function () use ($reservation, $search, $oldRooms, $calculator) {
+            Room::whereIn('id', $oldRooms->pluck('room_id'))->lockForUpdate()->get();
+
+            foreach ($oldRooms as $oldRoom) {
+                if (! $oldRoom->room->isAvailable($search['check_in'], $search['check_out'])) {
+                    return null;
+                }
+            }
+
+            $new = new Reservation();
+            $new->fill([
+                'guest_name' => $reservation->guest_name,
+                'guest_phone' => $reservation->guest_phone,
+                'guest_email' => $reservation->guest_email,
+                'notes' => $reservation->notes,
+            ]);
+            $new->user_id = $reservation->user_id;
+            $new->status = 'confirmed';
+            // If they cancel the rebooked stay, the inn keeps the deposit
+            $new->keeps_deposit = true;
+            $new->rebooked_from_id = $reservation->id;
+            $new->save();
+
+            $subtotal = 0;
+            $tax = 0;
+            $deposit = 0;
+            foreach ($oldRooms as $oldRoom) {
+                $price = $calculator->stay($oldRoom->room, $search['check_in'], $search['check_out']);
+                $new->bookings()->create([
+                    'room_id' => $oldRoom->room_id,
+                    'check_in' => $search['check_in'],
+                    'check_out' => $search['check_out'],
+                    'guests' => $oldRoom->guests,
+                    'total_price' => $price['subtotal'],
+                ]);
+                $subtotal = $subtotal + $price['subtotal'];
+                $tax = $tax + $price['tax'];
+                $deposit = $deposit + $price['deposit'];
+            }
+            $new->bookings()->update(['status' => 'confirmed']);
+
+            $new->subtotal = $subtotal;
+            $new->tax = $tax;
+            $new->total = $subtotal + $tax;
+            $new->deposit = $deposit;
+            $new->save();
+
+            // Move their payments to the new stay, so the deposit counts there
+            Payment::where('reservation_id', $reservation->id)->update(['reservation_id' => $new->id]);
+
+            $this->addToBill($new, 'Rebooking fee', (float) Setting::get('rebooking_fee', 25));
+
+            // The old one is done. Nothing left on it
+            $reservation->status = 'rebooked';
+            $reservation->total = 0;
+            $reservation->save();
+
+            return $new;
+        });
+
+        if (! $newReservation) {
+            return back()->withInput()->withErrors(['check_in' => 'Those rooms aren\'t open for those dates.']);
+        }
+
+        return redirect()->route('admin.reservations.show', $newReservation)
+            ->with('status', 'Rebooked. The deposit moved over and the rebooking fee was added.');
+    }
+
+    // Saves a charge and adds it to the total
+    private function addToBill(Reservation $reservation, string $description, float $amount): void
+    {
+        $charge = new Charge();
+        $charge->reservation_id = $reservation->id;
+        $charge->description = $description;
+        $charge->amount = $amount;
+        $charge->created_by = auth()->id();
+        $charge->save();
+
+        $reservation->total = $reservation->total + $amount;
+        $reservation->save();
     }
 
     // Same date rules as the guest site

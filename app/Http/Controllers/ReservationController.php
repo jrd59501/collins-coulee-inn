@@ -152,6 +152,7 @@ class ReservationController extends Controller
             // Every fee the inn kept, from cancelling or removing nights
             'fees' => $reservation->feesKept(),
             'activities' => $reservation->activitiesTotal(),
+            'charges' => $reservation->charges()->get(),
             'activityCancelInfo' => $activityCancelInfo,
             'depositOwed' => $reservation->status == 'confirmed' ? $reservation->depositOwed() : 0,
             'cancelInfo' => $cancelInfo,
