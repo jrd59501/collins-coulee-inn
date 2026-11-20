@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Activity extends Model
 {
-        use SoftDeletes;
+    // Deleting puts it in the trash. Prunable clears out old trash
+    use Prunable, SoftDeletes;
+
     // Columns that can be filled in all at once, like Activity::create([...])
    protected $fillable = [
         'name',
@@ -40,5 +44,11 @@ class Activity extends Model
         public function activityBookings(): HasMany
     {
         return $this->hasMany(ActivityBooking::class);
+    }
+
+    // Trash older than 30 days gets removed for good by the daily cleanup
+    public function prunable(): Builder
+    {
+        return static::onlyTrashed()->where('deleted_at', '<=', now()->subDays(30));
     }
 }

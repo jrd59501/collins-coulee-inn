@@ -1,7 +1,12 @@
 <?php
 
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
+use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FrontDeskController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\TrashController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CartController;
@@ -9,6 +14,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RoomController;
+use App\Models\Faq;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -18,6 +24,11 @@ Route::get('/activities', [ActivityController::class, 'index'])->name('activitie
 Route::get('/activities/{activity}', [ActivityController::class, 'show'])->name('activities.show');
 Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
 Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
+
+// The questions page. The manager edits these in the admin area
+Route::get('/faq', function () {
+    return view('faq', ['faqs' => Faq::orderBy('sort_order')->get()]);
+})->name('faq');
 
 // LOGGED IN ONLY: Laravel sends visitors to the login page first
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -69,6 +80,44 @@ Route::middleware(['auth', 'role:staff'])->prefix('admin')->group(function () {
     Route::post('/reservations/{reservation}/payments', [AdminReservationController::class, 'recordPayment'])->name('admin.reservations.payments');
     Route::post('/reservations/{reservation}/check-in', [AdminReservationController::class, 'checkIn'])->name('admin.reservations.check-in');
     Route::post('/reservations/{reservation}/check-out', [AdminReservationController::class, 'checkOut'])->name('admin.reservations.check-out');
+
+    // Activities: front desk can see them all and hide or show them
+    Route::get('/activities', [AdminActivityController::class, 'index'])->name('admin.activities.index');
+    Route::post('/activities/{activity}/toggle', [AdminActivityController::class, 'toggle'])->name('admin.activities.toggle');
+
+    // MANAGER ONLY: everything below this line
+    Route::middleware('role:manager')->group(function () {
+        // Adding, editing, and deleting activities and reviews
+        Route::get('/activities/new', [AdminActivityController::class, 'create'])->name('admin.activities.create');
+        Route::post('/activities', [AdminActivityController::class, 'store'])->name('admin.activities.store');
+        Route::get('/activities/{activity}/edit', [AdminActivityController::class, 'edit'])->name('admin.activities.edit');
+        Route::put('/activities/{activity}', [AdminActivityController::class, 'update'])->name('admin.activities.update');
+        Route::delete('/activities/{activity}', [AdminActivityController::class, 'destroy'])->name('admin.activities.destroy');
+        Route::delete('/reviews/{review}', [AdminActivityController::class, 'destroyReview'])->name('admin.reviews.destroy');
+
+        // FAQ editor
+        Route::get('/faq', [AdminFaqController::class, 'index'])->name('admin.faqs.index');
+        Route::post('/faq', [AdminFaqController::class, 'store'])->name('admin.faqs.store');
+        Route::put('/faq/{faq}', [AdminFaqController::class, 'update'])->name('admin.faqs.update');
+        Route::delete('/faq/{faq}', [AdminFaqController::class, 'destroy'])->name('admin.faqs.destroy');
+
+        // Staff accounts
+        Route::get('/staff', [StaffController::class, 'index'])->name('admin.staff.index');
+        Route::post('/staff', [StaffController::class, 'store'])->name('admin.staff.store');
+        Route::put('/staff/{user}', [StaffController::class, 'update'])->name('admin.staff.update');
+        Route::delete('/staff/{user}', [StaffController::class, 'destroy'])->name('admin.staff.destroy');
+
+        // Money rules and seasons
+        Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings.index');
+        Route::put('/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
+        Route::post('/seasons', [SettingsController::class, 'storeSeason'])->name('admin.seasons.store');
+        Route::put('/seasons/{season}', [SettingsController::class, 'updateSeason'])->name('admin.seasons.update');
+        Route::delete('/seasons/{season}', [SettingsController::class, 'destroySeason'])->name('admin.seasons.destroy');
+
+        // Trash
+        Route::get('/trash', [TrashController::class, 'index'])->name('admin.trash.index');
+        Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])->name('admin.trash.restore');
+    });
 });
 
 require __DIR__.'/settings.php';

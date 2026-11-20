@@ -5,6 +5,7 @@
         <div class="flex items-center gap-6">
             <a href="{{ route('rooms.index') }}" class="hover:underline">Rooms</a>
             <a href="{{ route('activities.index') }}" class="hover:underline">Activities</a>
+            <a href="{{ route('faq') }}" class="hover:underline">FAQ</a>
 
             {{-- Logged in: their bookings, the cart, and log out. Not logged in: log in --}}
             @auth

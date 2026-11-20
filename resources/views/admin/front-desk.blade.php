@@ -6,7 +6,9 @@
 <body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
     @include('partials.nav')
     <main class="max-w-4xl px-6 py-12 mx-auto">
-        <div class="flex items-center justify-between">
+        @include('admin.partials.admin-nav')
+
+        <div class="flex items-center justify-between mt-8">
             <div>
                 <h1 class="text-3xl font-semibold">Front desk</h1>
                 <p class="mt-1 text-zinc-500">{{ today()->format('l, M j') }}</p>
