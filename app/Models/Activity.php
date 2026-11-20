@@ -58,12 +58,12 @@ class Activity extends Model
         $photos = [
             '4 Wheeler Tour' => 'atvs',
             'Pheasant Hunt' => 'hunters-pond',
-            'River Fishing Trip' => 'winter-river',
+            'River Fishing Trip' => 'coulee-spring',
             'Farm and Barn Tour' => 'round-barn-day',
             'Rocky Mountain Front Day Trip' => 'gravel-road',
             'Self-Guided Hunting Access' => 'mule-deer',
             'Small Town Bar Crawl' => 'grain-bins',
-            'Snowmobile Tour' => 'pasture-view',
+            'Snowmobile Tour' => 'winter-river',
             'Trap and Target Shooting' => 'weather-vane',
             'Sunset Tractor Ride' => 'old-tractor',
         ];

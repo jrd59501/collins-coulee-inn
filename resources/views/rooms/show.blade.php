@@ -5,8 +5,16 @@
         {{-- Back to the rooms list, keeping the dates --}}
         <a href="{{ route('rooms.index', request()->only('check_in', 'check_out', 'guests')) }}" class="text-sm text-sage hover:text-ink">All rooms</a>
 
-        <img src="/images/{{ $room->photo() }}.webp" alt="View from {{ $room->name }}"
-             class="object-cover w-full mt-4 rounded aspect-[16/9]">
+        {{-- Big room photo on the left, the other 2 stacked on the right --}}
+        @php($photos = $room->photos())
+        <div class="grid gap-2 mt-4 sm:grid-cols-3 sm:grid-rows-2 sm:aspect-[2/1]">
+            <img src="/images/{{ $photos[0] }}.webp" alt="{{ $room->name }}"
+                 class="object-cover w-full h-full rounded aspect-[4/3] sm:aspect-auto sm:col-span-2 sm:row-span-2">
+            <img src="/images/{{ $photos[1] }}-small.webp" alt="{{ $room->name }}"
+                 loading="lazy" class="object-cover w-full h-full rounded aspect-[4/3] sm:aspect-auto">
+            <img src="/images/{{ $photos[2] }}-small.webp" alt="{{ $room->name }}"
+                 loading="lazy" class="object-cover w-full h-full rounded aspect-[4/3] sm:aspect-auto">
+        </div>
 
         <div class="grid gap-10 mt-10 lg:grid-cols-5">
             <div class="lg:col-span-3">

@@ -45,7 +45,7 @@
             @forelse ($rooms as $room)
                 {{-- Clicking the room goes to its page and brings the dates with it --}}
                 <a href="{{ route('rooms.show', array_merge(['room' => $room], request()->only('check_in', 'check_out', 'guests'))) }}" class="group">
-                    <img src="/images/{{ $room->photo() }}-small.webp" alt="View from {{ $room->name }}"
+                    <img src="/images/{{ $room->photo() }}-small.webp" alt="{{ $room->name }}"
                          loading="lazy" class="object-cover w-full rounded aspect-[4/3]">
 
                     <div class="flex items-baseline justify-between gap-4 mt-3">

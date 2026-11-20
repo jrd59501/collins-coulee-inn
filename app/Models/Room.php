@@ -78,22 +78,29 @@ class Room extends Model
         return Room::where('id', $this->id)->availableBetween($checkIn, $checkOut, $ignoreBookingId)->exists();
     }
 
-    // Photo for this room, picked by the view out its window.
-    // Later this could be an upload the manager picks
-    public function photo(): string
+    // Which of the 4 kinds of room this is. Used to pick the room photos
+    public function kind(): string
     {
-        $photos = [
-            'Pheasant Run Suite' => 'field-sunset',
-            'Whitetail Hollow Suite' => 'mule-deer',
-            'Elk Ridge Suite' => 'gravel-road',
-            'Grizzly Lodge Suite' => 'round-barn-day',
-        ];
-
-        if (isset($photos[$this->name])) {
-            return $photos[$this->name];
+        if ($this->type == 'suite') {
+            return $this->beds == 1 ? 'king-suite' : 'family-suite';
         }
 
-        // One-bed rooms look over the wheat, two-bed rooms over the pasture
-        return $this->beds == 1 ? 'combine-harvest' : 'pasture-view';
+        return $this->beds == 1 ? 'queen' : 'two-queen';
+    }
+
+    // The 3 inside photos for this kind of room, like queen-1, queen-2, queen-3
+    public function photos(): array
+    {
+        return [
+            $this->kind().'-1',
+            $this->kind().'-2',
+            $this->kind().'-3',
+        ];
+    }
+
+    // Main photo for cards and lists
+    public function photo(): string
+    {
+        return $this->photos()[0];
     }
 }

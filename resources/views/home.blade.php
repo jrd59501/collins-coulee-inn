@@ -40,7 +40,7 @@
             <div class="grid gap-8 mt-8 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($roomKinds as $kind)
                     <a href="{{ route('rooms.index') }}" class="group">
-                        <img src="/images/{{ $kind['room']->photo() }}-small.webp" alt="View from the {{ strtolower($kind['label']) }}"
+                        <img src="/images/{{ $kind['room']->photo() }}-small.webp" alt="{{ $kind['label'] }}"
                              loading="lazy" class="object-cover w-full rounded aspect-[4/3]">
                         <h3 class="mt-3 text-lg font-semibold font-display group-hover:text-barn">{{ $kind['label'] }}</h3>
                         <p class="text-sm text-sage">Sleeps {{ $kind['room']->max_guests }}, from ${{ number_format($kind['from'], 0) }} a night</p>
