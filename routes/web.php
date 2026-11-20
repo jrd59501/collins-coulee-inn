@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RoomController;
-use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -13,6 +13,7 @@ Route::get('/activities', [ActivityController::class, 'index'])->name('activitie
 Route::get('/activities/{activity}', [ActivityController::class, 'show'])->name('activities.show');
 Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
 Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
+
 // LOGGED IN ONLY: Laravel sends visitors to the login page first
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
@@ -20,6 +21,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Writing and deleting reviews
     Route::post('/activities/{activity}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // The list of rooms a guest is about to book
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/rooms/{room}/cart', [CartController::class, 'store'])->name('cart.store');
+    Route::delete('/cart/{index}', [CartController::class, 'destroy'])->name('cart.destroy');
 });
 
 require __DIR__.'/settings.php';
