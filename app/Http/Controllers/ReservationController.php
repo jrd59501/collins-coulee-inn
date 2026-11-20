@@ -10,6 +10,23 @@ use Illuminate\Support\Facades\DB;
 
 class ReservationController extends Controller
 {
+        // Shows all of this guest's reservations, newest first
+    public function index()
+    {
+        $reservations = Reservation::where('user_id', auth()->id())
+            ->with('bookings.room')
+            ->latest()
+            ->get();
+
+        // Hide holds that ran out without being paid
+        $reservations = $reservations->filter(function ($reservation) {
+            return ! ($reservation->status == 'pending' && $reservation->expires_at->isPast());
+        });
+
+        return view('reservations.index', [
+            'reservations' => $reservations,
+        ]);
+    }
     // Books every room in the list as one reservation
     public function store(PriceCalculator $calculator)
     {

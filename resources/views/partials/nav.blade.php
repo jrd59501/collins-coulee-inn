@@ -6,10 +6,11 @@
             <a href="{{ route('rooms.index') }}" class="hover:underline">Rooms</a>
             <a href="{{ route('activities.index') }}" class="hover:underline">Activities</a>
 
-            {{-- Logged in: show the reservation list and log out. Not logged in: show log in --}}
+            {{-- Logged in: their bookings, the cart, and log out. Not logged in: log in --}}
             @auth
+                <a href="{{ route('reservations.index') }}" class="hover:underline">My bookings</a>
                 <a href="{{ route('cart.index') }}" class="hover:underline">
-                    Reservation ({{ count(session('cart', [])) }})
+                    Cart ({{ count(session('cart', [])) }})
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

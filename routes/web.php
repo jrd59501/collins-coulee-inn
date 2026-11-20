@@ -29,7 +29,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/rooms/{room}/cart', [CartController::class, 'store'])->name('cart.store');
     Route::delete('/cart/{index}', [CartController::class, 'destroy'])->name('cart.destroy');
 
-    // Booking and viewing a reservation
+    // Booking and viewing reservations
+    Route::get('/my-bookings', [ReservationController::class, 'index'])->name('reservations.index');
     Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
     Route::get('/reservations/{reservation}', [ReservationController::class, 'show'])->name('reservations.show');
 

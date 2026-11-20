@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    @include('partials.head', ['title' => 'Your reservation'])
+    @include('partials.head', ['title' => 'Cart'])
 </head>
 <body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
     @include('partials.nav')
     <main class="max-w-3xl px-6 py-12 mx-auto">
         <a href="{{ route('rooms.index') }}" class="text-sm text-zinc-500 hover:underline">Add another room</a>
 
-        <h1 class="mt-4 text-3xl font-semibold">Your reservation</h1>
+        <h1 class="mt-4 text-3xl font-semibold">Cart</h1>
 
         @if ($errors->any())
             <div class="mt-4 text-sm text-red-600">
