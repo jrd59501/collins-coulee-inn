@@ -19,6 +19,9 @@ if [ ! -f /home/collins-seeded ]; then
     touch /home/collins-seeded
 fi
 
+# Make the manager and front desk logins if they don't exist yet
+php artisan db:seed --class=StaffSeeder --force
+
 # Save config, routes and views so pages load faster
 php artisan config:cache
 php artisan route:cache
