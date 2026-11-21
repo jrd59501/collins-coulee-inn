@@ -1,18 +1,18 @@
 @extends('layouts.site', ['title' => 'Reservation #'.$reservation->id])
 
 @section('content')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-3xl px-6 py-12 mx-auto">
         <h1 class="text-4xl font-semibold font-display">Reservation #{{ $reservation->id }}</h1>
 
         {{-- Shows after paying or cancelling --}}
         @if (session('status'))
-            <p class="p-4 mt-6 text-sm border rounded border-green-300 bg-green-50 text-green-900">
+            <p role="status" class="p-4 mt-6 text-sm border rounded border-green-300 bg-green-50 text-green-900">
                 {{ session('status') }}
             </p>
         @endif
 
         @if ($errors->any())
-            <div class="mt-4 text-sm text-barn">
+            <div role="alert" class="mt-4 text-sm text-barn">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach

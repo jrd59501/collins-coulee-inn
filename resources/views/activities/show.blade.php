@@ -1,8 +1,8 @@
 @extends('layouts.site', ['title' => $activity->name])
 
 @section('content')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
-        <a href="{{ route('activities.index') }}" class="text-sm text-sage hover:text-ink">
+    <main id="content" class="max-w-3xl px-6 py-12 mx-auto">
+        <a href="{{ route('activities.index') }}" class="inline-block py-1 text-sm text-sage hover:text-ink">
             Back to activities
         </a>
 
@@ -103,7 +103,7 @@
         <h2 class="mt-12 text-2xl font-semibold font-display">Reviews</h2>
         {{-- Message after saving or deleting, like "Your review was saved." --}}
         @if (session('status'))
-            <p class="p-3 mt-4 text-sm rounded bg-green-50 text-green-800">
+            <p role="status" class="p-3 mt-4 text-sm rounded bg-green-50 text-green-800">
                 {{ session('status') }}
             </p>
         @endif
@@ -147,7 +147,8 @@
 
             {{-- Delete button, only if you already have a review --}}
             @if ($myReview)
-                <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-2">
+                <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-2"
+                      onsubmit="return confirm('Delete your review?')">
                     @csrf
                     {{-- HTML forms can only send GET or POST, so this tells Laravel to treat it as DELETE --}}
                     @method('DELETE')

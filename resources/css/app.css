@@ -43,3 +43,45 @@
         border-color: var(--color-gray-200, currentColor);
     }
 }
+
+/* ---------- Accessibility fixes (HCI pass) ----------
+   These rules sit outside a layer on purpose, so they win over
+   the Tailwind classes on each page and fix every page at once. */
+
+/* Form fields: borders need 3:1 contrast so people can see where to type (WCAG 1.4.11).
+   The old light borders were only 1.4:1 */
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select,
+textarea {
+    border-color: #8A9381;
+}
+
+/* One clear focus ring everywhere, so keyboard users always see where they are (WCAG 2.4.7) */
+:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+}
+
+/* The Menu button on phones: hide the little triangle Safari adds */
+summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Staff pages in dark mode: lighter gray and red text, field borders and focus ring
+   so they stay readable on the dark background */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-zinc-500: #8f8f8f;
+        --color-red-600: #f87171;
+    }
+
+    .dark-ok input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    .dark-ok select,
+    .dark-ok textarea {
+        border-color: #8f8f8f;
+    }
+
+    .dark-ok :focus-visible {
+        outline-color: #ffffff;
+    }
+}

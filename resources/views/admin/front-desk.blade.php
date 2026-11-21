@@ -3,9 +3,9 @@
 <head>
     @include('partials.head', ['title' => 'Front desk'])
 </head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100 dark-ok">
     @include('partials.nav')
-    <main class="max-w-4xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-4xl px-6 py-12 mx-auto">
         @include('admin.partials.admin-nav')
 
         <div class="flex items-center justify-between mt-8">
@@ -18,7 +18,7 @@
         </div>
 
         @if (session('status'))
-            <p class="p-4 mt-6 text-sm border rounded-md border-green-300 bg-green-50 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-200">
+            <p role="status" class="p-4 mt-6 text-sm border rounded-md border-green-300 bg-green-50 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-200">
                 {{ session('status') }}
             </p>
         @endif

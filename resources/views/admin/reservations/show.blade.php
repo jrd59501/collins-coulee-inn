@@ -3,9 +3,9 @@
 <head>
     @include('partials.head', ['title' => $reservation->guest_name])
 </head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100 dark-ok">
     @include('partials.nav')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-3xl px-6 py-12 mx-auto">
         <a href="{{ route('admin.front-desk') }}" class="text-sm text-zinc-500 hover:underline">Front desk</a>
 
         <div class="flex items-start justify-between mt-4">
@@ -40,13 +40,13 @@
         @endif
 
         @if (session('status'))
-            <p class="p-4 mt-6 text-sm border rounded-md border-green-300 bg-green-50 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-200">
+            <p role="status" class="p-4 mt-6 text-sm border rounded-md border-green-300 bg-green-50 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-200">
                 {{ session('status') }}
             </p>
         @endif
 
         @if ($errors->any())
-            <div class="mt-4 text-sm text-red-600">
+            <div role="alert" class="mt-4 text-sm text-red-600">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach

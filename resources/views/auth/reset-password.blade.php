@@ -1,7 +1,7 @@
 @extends('layouts.site', ['title' => 'Reset password'])
 
 @section('content')
-    <main class="max-w-sm px-6 py-16 mx-auto">
+    <main id="content" class="max-w-sm px-6 py-16 mx-auto">
         <h1 class="text-4xl font-semibold font-display">New password</h1>
 
         <form method="POST" action="{{ route('password.update') }}" class="mt-8 space-y-4">
@@ -19,7 +19,7 @@
             </label>
 
             @if ($errors->any())
-                <div class="text-sm text-barn">
+                <div role="alert" class="text-sm text-barn">
                     @foreach ($errors->all() as $error)
                         <p>{{ $error }}</p>
                     @endforeach

@@ -3,17 +3,18 @@
 <head>
     @include('partials.head', ['title' => 'Reports'])
 </head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100 dark-ok">
     @include('partials.nav')
-    <main class="max-w-4xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-4xl px-6 py-12 mx-auto">
         @include('admin.partials.admin-nav')
 
         <div class="flex items-center justify-between mt-8">
             <h1 class="text-3xl font-semibold">{{ $month->format('F Y') }}</h1>
-            {{-- Pick a month. Changing it reloads the page --}}
-            <form method="GET" action="{{ route('admin.reports.index') }}">
-                <input type="month" name="month" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()"
+            {{-- Pick a month, then press Show. The page only changes when you ask it to --}}
+            <form method="GET" action="{{ route('admin.reports.index') }}" class="flex gap-2">
+                <input type="month" name="month" value="{{ $month->format('Y-m') }}" aria-label="Month"
                        class="px-3 py-2 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
+                <button class="px-4 py-2 text-sm border rounded-md border-zinc-300 dark:border-zinc-700">Show</button>
             </form>
         </div>
 

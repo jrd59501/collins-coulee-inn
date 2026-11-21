@@ -1,7 +1,7 @@
 @extends('layouts.site', ['title' => 'My bookings'])
 
 @section('content')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-3xl px-6 py-12 mx-auto">
         <h1 class="text-4xl font-semibold font-display">My bookings</h1>
 
         @if ($reservations->isEmpty())

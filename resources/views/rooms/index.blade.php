@@ -1,7 +1,7 @@
 @extends('layouts.site', ['title' => 'Rooms'])
 
 @section('content')
-    <main class="max-w-6xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-6xl px-6 py-12 mx-auto">
         <h1 class="text-4xl font-semibold font-display">Rooms</h1>
 
         {{-- Search form. GET puts the dates in the URL so refreshing keeps them --}}
@@ -25,7 +25,7 @@
         </form>
 
         @if ($errors->any())
-            <div class="mt-4 text-sm text-barn">
+            <div role="alert" class="mt-4 text-sm text-barn">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach

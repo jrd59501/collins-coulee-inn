@@ -1,7 +1,7 @@
 @extends('layouts.site')
 
 @section('content')
-    <main>
+    <main id="content">
         {{-- Top of the page: the name, the wheat, and the date search --}}
         <section class="max-w-6xl px-6 pt-12 mx-auto">
             <h1 class="text-5xl font-semibold leading-none sm:text-7xl font-display">Collins Coulee Inn</h1>
@@ -14,7 +14,7 @@
 
             {{-- Sits over the bottom of the photo --}}
             <form method="GET" action="{{ route('rooms.index') }}"
-                  class="relative flex flex-wrap items-end gap-4 p-5 mx-4 -mt-12 bg-white border rounded shadow-sm sm:mx-10 border-line">
+                  class="relative flex flex-wrap items-end gap-4 p-5 mt-4 bg-white border rounded shadow-sm sm:mx-10 sm:-mt-12 border-line">
                 <label class="flex-1 text-sm min-w-36">Check-in
                     <input type="date" name="check_in" min="{{ today()->toDateString() }}" value="{{ today()->toDateString() }}" required
                            class="block w-full px-3 py-2 mt-1 border rounded border-line">
@@ -55,7 +55,7 @@
         <section class="max-w-6xl px-6 mx-auto mt-24">
             <div class="flex items-baseline justify-between">
                 <h2 class="text-3xl font-semibold font-display">The farm</h2>
-                <a href="{{ route('gallery') }}" class="text-sm hover:text-barn">All photos</a>
+                <a href="{{ route('gallery') }}" class="inline-block py-1 text-sm hover:text-barn">All photos</a>
             </div>
             <div class="grid gap-4 mt-8 sm:grid-cols-3 sm:grid-rows-2">
                 <img src="/images/round-barn-plane.webp" alt="Crop duster flying over the round barn at sunset"
@@ -71,7 +71,7 @@
         <section class="max-w-6xl px-6 mx-auto mt-24">
             <div class="flex items-baseline justify-between">
                 <h2 class="text-3xl font-semibold font-display">Things to do</h2>
-                <a href="{{ route('activities.index') }}" class="text-sm hover:text-barn">See all</a>
+                <a href="{{ route('activities.index') }}" class="inline-block py-1 text-sm hover:text-barn">See all</a>
             </div>
             <div class="grid gap-8 mt-8 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($activities as $activity)

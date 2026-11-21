@@ -1,15 +1,15 @@
 @extends('layouts.site', ['title' => $room->name])
 
 @section('content')
-    <main class="max-w-5xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-5xl px-6 py-12 mx-auto">
         {{-- Back to the rooms list, keeping the dates --}}
-        <a href="{{ route('rooms.index', request()->only('check_in', 'check_out', 'guests')) }}" class="text-sm text-sage hover:text-ink">All rooms</a>
+        <a href="{{ route('rooms.index', request()->only('check_in', 'check_out', 'guests')) }}" class="inline-block py-1 text-sm text-sage hover:text-ink">All rooms</a>
 
         {{-- Big room photo on the left, the other 2 stacked on the right --}}
         @php($photos = $room->photos())
-        <div class="grid gap-2 mt-4 sm:grid-cols-3 sm:grid-rows-2 sm:aspect-[2/1]">
+        <div class="grid grid-cols-2 gap-2 mt-4 sm:grid-cols-3 sm:grid-rows-2 sm:aspect-[2/1]">
             <img src="/images/{{ $photos[0] }}.webp" alt="{{ $room->name }}"
-                 class="object-cover w-full h-full rounded aspect-[4/3] sm:aspect-auto sm:col-span-2 sm:row-span-2">
+                 class="object-cover w-full h-full col-span-2 rounded aspect-[4/3] sm:aspect-auto sm:row-span-2">
             <img src="/images/{{ $photos[1] }}-small.webp" alt="{{ $room->name }}"
                  loading="lazy" class="object-cover w-full h-full rounded aspect-[4/3] sm:aspect-auto">
             <img src="/images/{{ $photos[2] }}-small.webp" alt="{{ $room->name }}"
@@ -47,7 +47,7 @@
                     <button class="w-full px-4 py-2 mt-4 border rounded border-ink hover:bg-ink hover:text-white">Check dates</button>
 
                     @if ($errors->any())
-                        <div class="mt-3 text-sm text-barn">
+                        <div role="alert" class="mt-3 text-sm text-barn">
                             @foreach ($errors->all() as $error)
                                 <p>{{ $error }}</p>
                             @endforeach

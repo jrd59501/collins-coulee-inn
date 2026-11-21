@@ -13,32 +13,24 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex flex-col min-h-screen font-body bg-frost text-ink antialiased">
-    <nav class="border-b border-line">
-        <div class="flex flex-wrap items-center justify-between max-w-6xl gap-4 px-6 py-5 mx-auto">
+    {{-- Hidden until you press Tab. Lets keyboard users jump past the menu --}}
+    <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-20 focus:px-4 focus:py-2 focus:bg-white focus:rounded focus:shadow">Skip to content</a>
+
+    <nav class="border-b border-line" aria-label="Main">
+        <div class="flex items-center justify-between max-w-6xl gap-4 px-6 py-5 mx-auto">
             <a href="{{ route('home') }}" class="text-xl font-semibold font-display">Collins Coulee Inn</a>
 
-            <div class="flex flex-wrap items-center gap-6 text-sm">
-                <a href="{{ route('rooms.index') }}" class="hover:text-barn">Rooms</a>
-                <a href="{{ route('activities.index') }}" class="hover:text-barn">Things to do</a>
-                <a href="{{ route('gallery') }}" class="hover:text-barn">Photos</a>
-                <a href="{{ route('faq') }}" class="hover:text-barn">Questions</a>
+            {{-- Phones: the links fold into a Menu button so they don't wrap into messy rows --}}
+            <details class="relative sm:hidden">
+                <summary class="px-3 py-2 text-sm list-none border rounded cursor-pointer border-line">Menu</summary>
+                <div class="absolute right-0 z-10 flex flex-col w-52 p-2 mt-2 text-sm bg-white border rounded shadow-sm border-line">
+                    @include('partials.site-links')
+                </div>
+            </details>
 
-                {{-- Logged in: staff get the front desk, guests get their bookings and cart. Not logged in: log in --}}
-                @auth
-                    @if (auth()->user()->isStaff())
-                        <a href="{{ route('admin.front-desk') }}" class="hover:text-barn">Front desk</a>
-                    @else
-                        <a href="{{ route('reservations.index') }}" class="hover:text-barn">My bookings</a>
-                        <a href="{{ route('cart.index') }}" class="hover:text-barn">Cart ({{ count(session('cart', [])) }})</a>
-                    @endif
-                    <a href="{{ route('account') }}" class="hover:text-barn">Account</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="hover:text-barn">Log out</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="hover:text-barn">Log in</a>
-                @endauth
+            {{-- Bigger screens: the links in one row --}}
+            <div class="items-center hidden gap-6 text-sm sm:flex">
+                @include('partials.site-links')
             </div>
         </div>
     </nav>

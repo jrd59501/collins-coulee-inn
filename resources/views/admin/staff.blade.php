@@ -3,9 +3,9 @@
 <head>
     @include('partials.head', ['title' => 'Staff'])
 </head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100 dark-ok">
     @include('partials.nav')
-    <main class="max-w-4xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-4xl px-6 py-12 mx-auto">
         @include('admin.partials.admin-nav')
         <h1 class="mt-8 text-3xl font-semibold">Staff</h1>
 
@@ -25,15 +25,16 @@
                         <span class="text-sm text-zinc-500">Manager (you)</span>
                     @else
                         <div class="flex items-center gap-4 text-sm">
-                            {{-- Changing the dropdown saves right away --}}
-                            <form method="POST" action="{{ route('admin.staff.update', $person) }}">
+                            {{-- Pick a role, then press Save --}}
+                            <form method="POST" action="{{ route('admin.staff.update', $person) }}" class="flex gap-2">
                                 @csrf
                                 @method('PUT')
-                                <select name="role" onchange="this.form.submit()"
+                                <select name="role" aria-label="Role for {{ $person->name }}"
                                         class="px-2 py-1 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
                                     <option value="front_desk" @selected($person->role == 'front_desk')>Front desk</option>
                                     <option value="manager" @selected($person->role == 'manager')>Manager</option>
                                 </select>
+                                <button class="hover:underline">Save</button>
                             </form>
                             <form method="POST" action="{{ route('admin.staff.destroy', $person) }}"
                                   onsubmit="return confirm(@js('Remove staff access for '.$person->name.'?'))">

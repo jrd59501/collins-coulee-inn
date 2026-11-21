@@ -1,13 +1,13 @@
 @extends('layouts.site', ['title' => 'Cart'])
 
 @section('content')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
-        <a href="{{ route('rooms.index') }}" class="text-sm text-sage hover:underline">Add another room</a>
+    <main id="content" class="max-w-3xl px-6 py-12 mx-auto">
+        <a href="{{ route('rooms.index') }}" class="inline-block py-1 text-sm text-sage hover:underline">Add another room</a>
 
         <h1 class="mt-4 text-4xl font-semibold font-display">Cart</h1>
 
         @if ($errors->any())
-            <div class="mt-4 text-sm text-barn">
+            <div role="alert" class="mt-4 text-sm text-barn">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach

@@ -1,12 +1,12 @@
 @extends('layouts.site', ['title' => 'Forgot password'])
 
 @section('content')
-    <main class="max-w-sm px-6 py-16 mx-auto">
+    <main id="content" class="max-w-sm px-6 py-16 mx-auto">
         <h1 class="text-4xl font-semibold font-display">Forgot password</h1>
 
         {{-- After sending: "We have emailed your password reset link." --}}
         @if (session('status'))
-            <p class="mt-4 text-sm text-sage">{{ session('status') }}</p>
+            <p role="status" class="mt-4 text-sm text-sage">{{ session('status') }}</p>
         @endif
 
         <form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-4">
@@ -16,7 +16,7 @@
             </label>
 
             @if ($errors->any())
-                <p class="text-sm text-barn">{{ $errors->first() }}</p>
+                <p role="alert" class="text-sm text-barn">{{ $errors->first() }}</p>
             @endif
 
             <button class="w-full px-4 py-3 font-medium text-white rounded bg-barn hover:bg-barn-dark">Email me a reset link</button>

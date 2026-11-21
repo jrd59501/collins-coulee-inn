@@ -3,9 +3,9 @@
 <head>
     @include('partials.head', ['title' => 'FAQ'])
 </head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100 dark-ok">
     @include('partials.nav')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-3xl px-6 py-12 mx-auto">
         @include('admin.partials.admin-nav')
         <h1 class="mt-8 text-3xl font-semibold">FAQ</h1>
 
@@ -21,16 +21,17 @@
                         @csrf
                         @method('PUT')
                         <div class="flex gap-3">
-                            <input type="number" name="sort_order" value="{{ $faq->sort_order }}" min="0" title="Order"
+                            <input type="number" name="sort_order" value="{{ $faq->sort_order }}" min="0" title="Order" aria-label="Order"
                                    class="w-16 px-2 py-2 border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
-                            <input type="text" name="question" value="{{ $faq->question }}" required
+                            <input type="text" name="question" value="{{ $faq->question }}" required aria-label="Question"
                                    class="flex-1 px-3 py-2 font-medium border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">
                         </div>
-                        <textarea name="answer" rows="2" required
+                        <textarea name="answer" rows="2" required aria-label="Answer"
                                   class="block w-full px-3 py-2 text-sm border rounded-md border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800">{{ $faq->answer }}</textarea>
                         <button class="text-sm hover:underline">Save</button>
                     </form>
-                    <form method="POST" action="{{ route('admin.faqs.destroy', $faq) }}" class="mt-2">
+                    <form method="POST" action="{{ route('admin.faqs.destroy', $faq) }}" class="mt-2"
+                          onsubmit="return confirm('Move this question to the trash?')">
                         @csrf
                         @method('DELETE')
                         <button class="text-sm text-red-600 hover:underline">Delete</button>

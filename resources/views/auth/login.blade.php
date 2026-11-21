@@ -1,12 +1,12 @@
 @extends('layouts.site', ['title' => 'Log in'])
 
 @section('content')
-    <main class="max-w-sm px-6 py-16 mx-auto">
+    <main id="content" class="max-w-sm px-6 py-16 mx-auto">
         <h1 class="text-4xl font-semibold font-display">Log in</h1>
 
         {{-- Shows after a password reset, like "Your password has been reset." --}}
         @if (session('status'))
-            <p class="mt-4 text-sm text-sage">{{ session('status') }}</p>
+            <p role="status" class="mt-4 text-sm text-sage">{{ session('status') }}</p>
         @endif
 
         <form method="POST" action="{{ route('login.store') }}" class="mt-8 space-y-4">
@@ -22,7 +22,7 @@
             </label>
 
             @if ($errors->any())
-                <p class="text-sm text-barn">{{ $errors->first() }}</p>
+                <p role="alert" class="text-sm text-barn">{{ $errors->first() }}</p>
             @endif
 
             <button class="w-full px-4 py-3 font-medium text-white rounded bg-barn hover:bg-barn-dark">Log in</button>

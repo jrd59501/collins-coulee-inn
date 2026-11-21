@@ -1,14 +1,14 @@
 @extends('layouts.site', ['title' => 'Account'])
 
 @section('content')
-    <main class="max-w-xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-xl px-6 py-12 mx-auto">
         <h1 class="text-4xl font-semibold font-display">Account</h1>
 
         {{-- Fortify sends back a short code after saving. Turn it into words --}}
         @if (session('status') == 'profile-information-updated')
-            <p class="mt-4 text-sm text-sage">Name and email saved.</p>
+            <p role="status" class="mt-4 text-sm text-sage">Name and email saved.</p>
         @elseif (session('status') == 'password-updated')
-            <p class="mt-4 text-sm text-sage">Password changed.</p>
+            <p role="status" class="mt-4 text-sm text-sage">Password changed.</p>
         @endif
 
         <form method="POST" action="{{ route('user-profile-information.update') }}" class="p-6 mt-8 space-y-4 bg-white border rounded border-line">

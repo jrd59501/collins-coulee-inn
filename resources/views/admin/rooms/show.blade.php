@@ -3,9 +3,9 @@
 <head>
     @include('partials.head', ['title' => $room->name])
 </head>
-<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+<body class="min-h-screen bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100 dark-ok">
     @include('partials.nav')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-3xl px-6 py-12 mx-auto">
         @include('admin.partials.admin-nav')
         <h1 class="mt-8 text-3xl font-semibold">{{ $room->name }}</h1>
 

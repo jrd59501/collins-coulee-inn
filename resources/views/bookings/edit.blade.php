@@ -1,7 +1,7 @@
 @extends('layouts.site', ['title' => 'Change dates'])
 
 @section('content')
-    <main class="max-w-3xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-3xl px-6 py-12 mx-auto">
         <a href="{{ route('reservations.show', $booking->reservation) }}" class="text-sm text-sage hover:underline">
             Reservation #{{ $booking->reservation_id }}
         </a>
@@ -32,7 +32,7 @@
         </form>
 
         @if ($errors->any())
-            <div class="mt-4 text-sm text-barn">
+            <div role="alert" class="mt-4 text-sm text-barn">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach

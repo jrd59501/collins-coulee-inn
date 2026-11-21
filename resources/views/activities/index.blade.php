@@ -1,7 +1,7 @@
 @extends('layouts.site', ['title' => 'Things to do'])
 
 @section('content')
-    <main class="max-w-6xl px-6 py-12 mx-auto">
+    <main id="content" class="max-w-6xl px-6 py-12 mx-auto">
         <h1 class="text-4xl font-semibold font-display">Things to do</h1>
 
         <div class="grid gap-x-8 gap-y-12 mt-8 sm:grid-cols-2 lg:grid-cols-3">
