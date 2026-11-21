@@ -1,0 +1,25 @@
+#!/bin/bash
+# Azure runs this every time the app starts.
+
+# Use our nginx settings so the site starts in the public folder
+cp /home/site/wwwroot/azure/nginx.conf /etc/nginx/sites-available/default
+service nginx reload
+
+cd /home/site/wwwroot
+
+# Make or update the database tables
+php artisan migrate --force
+
+# Add the rooms, activities, prices and FAQ the first time only.
+# The file in /home remembers that this already happened.
+if [ ! -f /home/collins-seeded ]; then
+    php artisan db:seed --class=RoomSeeder --force
+    php artisan db:seed --class=ActivitySeeder --force
+    php artisan db:seed --class=InnSetupSeeder --force
+    touch /home/collins-seeded
+fi
+
+# Save config, routes and views so pages load faster
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache

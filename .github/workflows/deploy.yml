@@ -1,0 +1,49 @@
+# Builds the site and sends it to Azure every time main is pushed to GitHub
+name: deploy to azure
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP (same version as Azure)
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install PHP packages (no dev tools)
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Build the CSS and JS
+        run: |
+          npm ci
+          npm run build
+          rm -rf node_modules
+
+      - name: Send it to Azure
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: collins-coulee-inn
+          publish-profile: ${{ secrets.AZURE_PUBLISH_PROFILE }}
+          package: .
