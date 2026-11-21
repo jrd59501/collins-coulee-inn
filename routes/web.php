@@ -50,6 +50,9 @@ Route::get('/', function () {
 // Every farm photo, with words for screen readers
 Route::view('/photos', 'gallery', [
     'photos' => [
+        'inn-front' => 'The inn, a two-story gray farmhouse on the prairie',
+        'inn-back' => 'Back of the inn with the yard, deck stairs and the shop',
+        'round-barn-winter' => 'The red round barn in the snow',
         'round-barn-sunrise' => 'The red round barn at sunrise',
         'round-barn-plane' => 'Crop duster flying over the round barn at sunset',
         'round-barn-day' => 'The round barn on a clear day',

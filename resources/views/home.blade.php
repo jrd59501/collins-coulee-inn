@@ -34,9 +34,11 @@
             </form>
         </section>
 
-        {{-- The four kinds of rooms. Each links to the rooms page --}}
+        {{-- The farmhouse the rooms are in, then the four kinds of rooms. Each links to the rooms page --}}
         <section class="max-w-6xl px-6 mx-auto mt-24">
             <h2 class="text-3xl font-semibold font-display">Rooms</h2>
+            <img src="/images/inn-front.webp" alt="The inn, a two-story gray farmhouse on the prairie"
+                 loading="lazy" class="object-cover w-full mt-8 rounded aspect-[4/3] sm:aspect-[21/9]">
             <div class="grid gap-8 mt-8 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($roomKinds as $kind)
                     <a href="{{ route('rooms.index') }}" class="group">

@@ -33,8 +33,11 @@
                 @endphp
 
                 <a href="{{ route('reservations.show', $reservation) }}"
-                   class="flex items-start justify-between p-6 transition border rounded border-line hover:border-sage">
-                    <div>
+                   class="flex items-start justify-between gap-4 p-6 transition border rounded border-line hover:border-sage">
+                    {{-- Photo of the first room. alt is empty because the room names are written out --}}
+                    <img src="/images/{{ $reservation->bookings->first()->room->photo() }}-small.webp" alt=""
+                         class="hidden object-cover w-24 rounded sm:block aspect-[4/3] shrink-0">
+                    <div class="flex-1">
                         <h2 class="text-lg font-semibold font-display">
                             {{ $firstDay->format('D, M j') }} to {{ $lastDay->format('D, M j, Y') }}
                         </h2>

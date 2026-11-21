@@ -26,8 +26,12 @@
 
             <div class="mt-6 space-y-4">
                 @foreach ($items as $item)
-                    <div class="flex items-start justify-between p-6 bg-white border rounded border-line">
-                        <div>
+                    <div class="flex items-start justify-between gap-4 p-6 bg-white border rounded border-line">
+                        {{-- Small room photo so guests can see which room they picked.
+                             alt is empty because the room name is right next to it --}}
+                        <img src="/images/{{ $item['room']->photo() }}-small.webp" alt=""
+                             class="hidden object-cover w-24 rounded sm:block aspect-[4/3] shrink-0">
+                        <div class="flex-1">
                             <h2 class="text-lg font-semibold font-display">{{ $item['room']->name }}</h2>
                             <p class="mt-1 text-sm">
                                 {{ \Carbon\Carbon::parse($item['check_in'])->format('D, M j') }}
