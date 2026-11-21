@@ -7,6 +7,8 @@ use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 
 class BookingCanceller
@@ -116,10 +118,21 @@ class BookingCanceller
             $stripe = new StripeClient(config('services.stripe.secret'));
             $session = $stripe->checkout->sessions->retrieve($cardPayment->stripe_session_id);
 
-            $stripe->refunds->create([
-                'payment_intent' => $session->payment_intent,
-                'amount' => (int) round($amount * 100),
-            ]);
+            // If the refund fails, write it in the log, then stop so the room isn't cancelled without the money going back
+            try {
+                $stripe->refunds->create([
+                    'payment_intent' => $session->payment_intent,
+                    'amount' => (int) round($amount * 100),
+                ]);
+            } catch (ApiErrorException $e) {
+                Log::error('Stripe refund failed', [
+                    'reservation_id' => $reservation->id,
+                    'amount' => $amount,
+                    'message' => $e->getMessage(),
+                ]);
+
+                throw $e;
+            }
 
             $payment->method = 'stripe';
         } else {

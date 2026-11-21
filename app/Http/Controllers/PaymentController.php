@@ -6,6 +6,8 @@ use App\Models\Payment;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 
 class PaymentController extends Controller
@@ -49,27 +51,38 @@ class PaymentController extends Controller
 
         $stripe = new StripeClient(config('services.stripe.secret'));
 
-        $session = $stripe->checkout->sessions->create([
-            'mode' => 'payment',
-            'customer_email' => auth()->user()->email,
-            'line_items' => [[
-                'price_data' => [
-                    'currency' => 'usd',
-                    'product_data' => ['name' => 'Collins Coulee Inn, '.$name],
-                    // Stripe wants cents, so $144.80 becomes 14480
-                    'unit_amount' => (int) round($amount * 100),
+        // If Stripe is down or says no, write it in the log and tell the guest
+        try {
+            $session = $stripe->checkout->sessions->create([
+                'mode' => 'payment',
+                'customer_email' => auth()->user()->email,
+                'line_items' => [[
+                    'price_data' => [
+                        'currency' => 'usd',
+                        'product_data' => ['name' => 'Collins Coulee Inn, '.$name],
+                        // Stripe wants cents, so $144.80 becomes 14480
+                        'unit_amount' => (int) round($amount * 100),
+                    ],
+                    'quantity' => 1,
+                ]],
+                // Extra info Stripe hands back to us after they pay
+                'metadata' => [
+                    'reservation_id' => $reservation->id,
+                    'type' => $data['type'],
                 ],
-                'quantity' => 1,
-            ]],
-            // Extra info Stripe hands back to us after they pay
-            'metadata' => [
+                'expires_at' => now()->addMinutes(31)->timestamp,
+                'success_url' => route('payments.success').'?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => route('reservations.show', $reservation),
+            ]);
+        } catch (ApiErrorException $e) {
+            Log::error('Stripe checkout failed', [
                 'reservation_id' => $reservation->id,
-                'type' => $data['type'],
-            ],
-            'expires_at' => now()->addMinutes(31)->timestamp,
-            'success_url' => route('payments.success').'?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('reservations.show', $reservation),
-        ]);
+                'message' => $e->getMessage(),
+            ]);
+
+            return redirect()->route('reservations.show', $reservation)
+                ->withErrors(['payment' => 'We couldn\'t reach the payment page. Please try again in a minute.']);
+        }
 
         return redirect($session->url);
     }
@@ -83,7 +96,18 @@ class PaymentController extends Controller
 
         // Ask Stripe directly. Never trust the URL alone, someone could fake it
         $stripe = new StripeClient(config('services.stripe.secret'));
-        $session = $stripe->checkout->sessions->retrieve($request->query('session_id'));
+
+        try {
+            $session = $stripe->checkout->sessions->retrieve($request->query('session_id'));
+        } catch (ApiErrorException $e) {
+            Log::error('Could not check a Stripe payment', [
+                'session_id' => $request->query('session_id'),
+                'message' => $e->getMessage(),
+            ]);
+
+            return redirect()->route('reservations.index')
+                ->withErrors(['payment' => 'We couldn\'t confirm your payment. Please contact the front desk.']);
+        }
 
         $reservation = Reservation::findOrFail($session->metadata->reservation_id);
 
@@ -92,6 +116,11 @@ class PaymentController extends Controller
         }
 
         if ($session->payment_status != 'paid') {
+            Log::warning('Payment not completed', [
+                'reservation_id' => $reservation->id,
+                'status' => $session->payment_status,
+            ]);
+
             return redirect()->route('reservations.show', $reservation)
                 ->withErrors(['payment' => 'The payment didn\'t go through.']);
         }
