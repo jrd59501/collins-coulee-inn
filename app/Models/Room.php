@@ -51,8 +51,9 @@ class Room extends Model
                     $bookings->where('bookings.id', '!=', $ignoreBookingId);
                 }
 
-                $bookings->where('check_in', '<', $checkOut)
-                    ->where('check_out', '>', $checkIn)
+                // whereDate compares only the day, so it works the same on MySQL and SQLite
+                $bookings->whereDate('check_in', '<', $checkOut)
+                    ->whereDate('check_out', '>', $checkIn)
                     ->where('status', '!=', 'cancelled')
                     ->whereHas('reservation', function ($reservation) {
                         $reservation->where(function ($status) {
@@ -67,8 +68,8 @@ class Room extends Model
             // No maintenance block that overlaps and isn't fixed yet
             ->whereDoesntHave('blocks', function ($blocks) use ($checkIn, $checkOut) {
                 $blocks->whereNull('fixed_at')
-                    ->where('start_date', '<', $checkOut)
-                    ->where('end_date', '>=', $checkIn);
+                    ->whereDate('start_date', '<', $checkOut)
+                    ->whereDate('end_date', '>=', $checkIn);
             });
     }
 
