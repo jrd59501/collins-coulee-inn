@@ -46,6 +46,8 @@
                 </p>
             @elseif (! auth()->check())
                 <p><a href="{{ route('login') }}" class="underline">Log in</a> to book.</p>
+            @elseif (auth()->user()->isStaff())
+                <p>Add this to a guest's stay from their reservation at the <a href="{{ route('admin.front-desk') }}" class="underline">front desk</a>.</p>
             @elseif ($myStays->isEmpty())
                 <p>Book a <a href="{{ route('rooms.index') }}" class="underline">room</a> first, then add this to your stay.</p>
             @else

@@ -23,13 +23,14 @@
                 <a href="{{ route('gallery') }}" class="hover:text-barn">Photos</a>
                 <a href="{{ route('faq') }}" class="hover:text-barn">Questions</a>
 
-                {{-- Logged in: staff link, their bookings, cart, log out. Not logged in: log in --}}
+                {{-- Logged in: staff get the front desk, guests get their bookings and cart. Not logged in: log in --}}
                 @auth
                     @if (auth()->user()->isStaff())
                         <a href="{{ route('admin.front-desk') }}" class="hover:text-barn">Front desk</a>
+                    @else
+                        <a href="{{ route('reservations.index') }}" class="hover:text-barn">My bookings</a>
+                        <a href="{{ route('cart.index') }}" class="hover:text-barn">Cart ({{ count(session('cart', [])) }})</a>
                     @endif
-                    <a href="{{ route('reservations.index') }}" class="hover:text-barn">My bookings</a>
-                    <a href="{{ route('cart.index') }}" class="hover:text-barn">Cart ({{ count(session('cart', [])) }})</a>
                     <a href="{{ route('account') }}" class="hover:text-barn">Account</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

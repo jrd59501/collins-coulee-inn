@@ -106,33 +106,36 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/activities/{activity}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 
-    // The list of rooms a guest is about to book
-    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-    Route::post('/rooms/{room}/cart', [CartController::class, 'store'])->name('cart.store');
-    Route::delete('/cart/{index}', [CartController::class, 'destroy'])->name('cart.destroy');
-
     // Change name, email, or password
     Route::view('/account', 'account')->name('account');
 
-    // Booking and viewing reservations
-    Route::get('/my-bookings', [ReservationController::class, 'index'])->name('reservations.index');
-    Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
-    Route::get('/reservations/{reservation}', [ReservationController::class, 'show'])->name('reservations.show');
+    // GUESTS ONLY: staff get sent to the front desk instead of booking for themselves
+    Route::middleware('role:guest')->group(function () {
+        // The list of rooms a guest is about to book
+        Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+        Route::post('/rooms/{room}/cart', [CartController::class, 'store'])->name('cart.store');
+        Route::delete('/cart/{index}', [CartController::class, 'destroy'])->name('cart.destroy');
 
-    // Cancelling one room in a reservation
-    Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+        // Booking and viewing reservations
+        Route::get('/my-bookings', [ReservationController::class, 'index'])->name('reservations.index');
+        Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+        Route::get('/reservations/{reservation}', [ReservationController::class, 'show'])->name('reservations.show');
 
-    // Changing a room's dates
-    Route::get('/bookings/{booking}/edit', [BookingController::class, 'edit'])->name('bookings.edit');
-    Route::post('/bookings/{booking}/dates', [BookingController::class, 'update'])->name('bookings.update');
+        // Cancelling one room in a reservation
+        Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
 
-    // Adding and cancelling activities on a stay
-    Route::post('/activities/{activity}/book', [ActivityBookingController::class, 'store'])->name('activity-bookings.store');
-    Route::post('/activity-bookings/{activityBooking}/cancel', [ActivityBookingController::class, 'cancel'])->name('activity-bookings.cancel');
+        // Changing a room's dates
+        Route::get('/bookings/{booking}/edit', [BookingController::class, 'edit'])->name('bookings.edit');
+        Route::post('/bookings/{booking}/dates', [BookingController::class, 'update'])->name('bookings.update');
 
-    // Paying with Stripe
-    Route::post('/reservations/{reservation}/pay', [PaymentController::class, 'checkout'])->name('payments.checkout');
-    Route::get('/payments/success', [PaymentController::class, 'success'])->name('payments.success');
+        // Adding and cancelling activities on a stay
+        Route::post('/activities/{activity}/book', [ActivityBookingController::class, 'store'])->name('activity-bookings.store');
+        Route::post('/activity-bookings/{activityBooking}/cancel', [ActivityBookingController::class, 'cancel'])->name('activity-bookings.cancel');
+
+        // Paying with Stripe
+        Route::post('/reservations/{reservation}/pay', [PaymentController::class, 'checkout'])->name('payments.checkout');
+        Route::get('/payments/success', [PaymentController::class, 'success'])->name('payments.success');
+    });
 });
 
 // STAFF ONLY: front desk and managers

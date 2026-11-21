@@ -82,6 +82,10 @@
                             </div>
 
                             @auth
+                                {{-- Staff book for guests at the front desk, not with the guest cart --}}
+                                @if (auth()->user()->isStaff())
+                                    <a href="{{ route('admin.reservations.create') }}" class="block w-full px-4 py-3 mt-5 font-medium text-center text-white rounded bg-barn hover:bg-barn-dark">Book for a guest</a>
+                                @else
                                 <form method="POST" action="{{ route('cart.store', $room) }}" class="mt-5">
                                     @csrf
                                     <input type="hidden" name="check_in" value="{{ $search['check_in'] }}">
@@ -89,6 +93,7 @@
                                     <input type="hidden" name="guests" value="{{ $search['guests'] }}">
                                     <button class="w-full px-4 py-3 font-medium text-white rounded bg-barn hover:bg-barn-dark">Add to reservation</button>
                                 </form>
+                                @endif
                             @else
                                 <a href="{{ route('login') }}" class="block w-full px-4 py-3 mt-5 font-medium text-center text-white rounded bg-barn hover:bg-barn-dark">Log in to book</a>
                             @endauth
