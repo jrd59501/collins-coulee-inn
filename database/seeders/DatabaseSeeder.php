@@ -31,6 +31,8 @@ class DatabaseSeeder extends Seeder
             RoomSeeder::class,
             ActivitySeeder::class,
             InnSetupSeeder::class,
+            // Fake guests, bookings and reviews for the demo
+            DemoSeeder::class,
         ]);
     }
 }

@@ -51,7 +51,12 @@ CREATE TABLE `activity_bookings` (
   KEY `activity_bookings_activity_id_date_start_time_index` (`activity_id`,`date`,`start_time`),
   CONSTRAINT `activity_bookings_activity_id_foreign` FOREIGN KEY (`activity_id`) REFERENCES `activities` (`id`) ON DELETE CASCADE,
   CONSTRAINT `activity_bookings_reservation_id_foreign` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `activity_bookings` VALUES ('1', '1', '6', '2026-11-20', '10:00', '2', '50.00', '0.00', 'booked', '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `activity_bookings` VALUES ('2', '4', '1', '2026-11-22', '09:00', '4', '340.00', '0.00', 'booked', '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `activity_bookings` VALUES ('3', '5', '2', '2026-11-29', '07:00', '2', '350.00', '0.00', 'booked', '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `activity_bookings` VALUES ('4', '8', '2', '2026-10-23', '07:00', '1', '175.00', '0.00', 'booked', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `activity_bookings` VALUES ('5', '9', '3', '2026-11-08', '07:00', '2', '240.00', '0.00', 'booked', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
 
 DROP TABLE IF EXISTS `bookings`;
 CREATE TABLE `bookings` (
@@ -72,7 +77,19 @@ CREATE TABLE `bookings` (
   KEY `bookings_reservation_id_foreign` (`reservation_id`),
   CONSTRAINT `bookings_reservation_id_foreign` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE CASCADE,
   CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `bookings` VALUES ('1', '1', '2', '2026-11-19', '2026-11-21', '2', '342.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `bookings` VALUES ('2', '2', '6', '2026-11-21', '2026-11-23', '3', '388.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `bookings` VALUES ('3', '3', '11', '2026-11-21', '2026-11-24', '2', '848.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `bookings` VALUES ('4', '4', '14', '2026-11-20', '2026-11-23', '5', '937.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `bookings` VALUES ('5', '5', '3', '2026-11-28', '2026-11-30', '2', '342.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `bookings` VALUES ('6', '5', '4', '2026-11-28', '2026-11-30', '2', '342.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `bookings` VALUES ('7', '6', '13', '2026-12-12', '2026-12-16', '4', '1216.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `bookings` VALUES ('8', '7', '8', '2026-11-26', '2026-11-28', '2', '388.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `bookings` VALUES ('9', '8', '5', '2026-10-22', '2026-10-25', '1', '523.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `bookings` VALUES ('10', '9', '7', '2026-11-07', '2026-11-09', '2', '388.00', '0.00', 'confirmed', NULL, '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `bookings` VALUES ('11', '10', '9', '2026-12-01', '2026-12-03', '2', '368.00', '0.00', 'cancelled', '2026-11-21 16:41:00', '2026-11-21 16:41:00', '2026-11-21 16:41:00');
+INSERT INTO `bookings` VALUES ('12', '11', '10', '2026-11-20', '2026-11-22', '2', '408.00', '0.00', 'confirmed', NULL, '2026-11-21 16:41:00', '2026-11-21 16:41:00');
 
 DROP TABLE IF EXISTS `cache`;
 CREATE TABLE `cache` (
@@ -106,7 +123,8 @@ CREATE TABLE `charges` (
   KEY `charges_created_by_foreign` (`created_by`),
   CONSTRAINT `charges_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `charges_reservation_id_foreign` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `charges` VALUES ('1', '1', 'Early check-in', '25.00', NULL, '2026-11-21 16:40:57', '2026-11-21 16:40:57');
 
 DROP TABLE IF EXISTS `failed_jobs`;
 CREATE TABLE `failed_jobs` (
@@ -221,7 +239,19 @@ CREATE TABLE `payments` (
   UNIQUE KEY `payments_stripe_session_id_unique` (`stripe_session_id`),
   KEY `payments_reservation_id_foreign` (`reservation_id`),
   CONSTRAINT `payments_reservation_id_foreign` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `payments` VALUES ('1', '1', '444.36', 'full', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `payments` VALUES ('2', '2', '77.60', 'deposit', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `payments` VALUES ('3', '3', '915.84', 'full', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `payments` VALUES ('4', '4', '1011.96', 'full', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `payments` VALUES ('5', '5', '206.80', 'deposit', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `payments` VALUES ('6', '6', '243.20', 'deposit', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `payments` VALUES ('7', '7', '77.60', 'deposit', 'cash', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `payments` VALUES ('8', '8', '739.84', 'full', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `payments` VALUES ('9', '9', '659.04', 'full', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `payments` VALUES ('10', '10', '73.60', 'deposit', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:41:00', '2026-11-21 16:41:00');
+INSERT INTO `payments` VALUES ('11', '10', '73.60', 'refund', 'desk', NULL, 'paid', 'Cancelled more than 3 days ahead, full refund', '2026-11-21 16:41:00', '2026-11-21 16:41:00');
+INSERT INTO `payments` VALUES ('12', '11', '81.60', 'deposit', 'card', NULL, 'paid', 'Sample payment', '2026-11-21 16:41:00', '2026-11-21 16:41:00');
 
 DROP TABLE IF EXISTS `reservations`;
 CREATE TABLE `reservations` (
@@ -246,7 +276,18 @@ CREATE TABLE `reservations` (
   KEY `reservations_rebooked_from_id_foreign` (`rebooked_from_id`),
   CONSTRAINT `reservations_rebooked_from_id_foreign` FOREIGN KEY (`rebooked_from_id`) REFERENCES `reservations` (`id`) ON DELETE SET NULL,
   CONSTRAINT `reservations_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `reservations` VALUES ('1', '4', 'Ava Larsen', NULL, 'ava.larsen@example.test', '342.00', '27.36', '444.36', '78.40', 'checked_in', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `reservations` VALUES ('2', '5', 'Mark Ellison', NULL, 'mark.ellison@example.test', '388.00', '31.04', '419.04', '77.60', 'confirmed', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `reservations` VALUES ('3', '6', 'Dana Whitfield', NULL, 'dana.whitfield@example.test', '848.00', '67.84', '915.84', '169.60', 'confirmed', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `reservations` VALUES ('4', '7', 'Tom Harrigan', NULL, 'tom.harrigan@example.test', '937.00', '74.96', '1351.96', '255.40', 'checked_in', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `reservations` VALUES ('5', '8', 'Ruth Ames', NULL, 'ruth.ames@example.test', '684.00', '54.72', '1088.72', '206.80', 'confirmed', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `reservations` VALUES ('6', '9', 'Kelly Brandt', NULL, 'kelly.brandt@example.test', '1216.00', '97.28', '1313.28', '243.20', 'confirmed', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `reservations` VALUES ('7', NULL, 'Bill Hagen', '(406) 555-0142', NULL, '388.00', '31.04', '419.04', '77.60', 'confirmed', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `reservations` VALUES ('8', '10', 'Jim Sorensen', NULL, 'jim.sorensen@example.test', '523.00', '41.84', '739.84', '139.60', 'checked_out', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `reservations` VALUES ('9', '11', 'Cora Nyquist', NULL, 'cora.nyquist@example.test', '388.00', '31.04', '659.04', '125.60', 'checked_out', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `reservations` VALUES ('10', '12', 'Lisa Moen', NULL, 'lisa.moen@example.test', '0.00', '0.00', '0.00', '0.00', 'cancelled', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:41:00', '2026-11-21 16:41:00');
+INSERT INTO `reservations` VALUES ('11', '13', 'Greg Paulsen', NULL, 'greg.paulsen@example.test', '408.00', '32.64', '81.60', '81.60', 'no_show', '0', NULL, NULL, 'Sample booking', '2026-11-21 16:41:00', '2026-11-21 16:41:00');
 
 DROP TABLE IF EXISTS `reviews`;
 CREATE TABLE `reviews` (
@@ -263,7 +304,10 @@ CREATE TABLE `reviews` (
   KEY `reviews_activity_id_foreign` (`activity_id`),
   CONSTRAINT `reviews_activity_id_foreign` FOREIGN KEY (`activity_id`) REFERENCES `activities` (`id`) ON DELETE CASCADE,
   CONSTRAINT `reviews_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `reviews` VALUES ('1', '4', '6', '5', 'The kids loved the round barn. Our guide knew the history of every building on the place.', '2026-11-21 16:40:57', '2026-11-21 16:40:57', NULL);
+INSERT INTO `reviews` VALUES ('2', '10', '2', '5', 'Good dogs and plenty of birds. Coffee was on before sunup. I\'ll be back next fall.', '2026-11-21 16:40:59', '2026-11-21 16:40:59', NULL);
+INSERT INTO `reviews` VALUES ('3', '11', '3', '4', 'Caught a few nice trout. It was cold out on the water, so bring layers.', '2026-11-21 16:40:59', '2026-11-21 16:40:59', NULL);
 
 DROP TABLE IF EXISTS `room_blocks`;
 CREATE TABLE `room_blocks` (
@@ -285,7 +329,9 @@ CREATE TABLE `room_blocks` (
   CONSTRAINT `room_blocks_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `room_blocks_fixed_by_foreign` FOREIGN KEY (`fixed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `room_blocks_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `room_blocks` VALUES ('1', '1', '2026-11-21', '2026-11-23', 'Heater not working. Part ordered.', NULL, NULL, NULL, NULL, '2026-11-21 16:41:00', '2026-11-21 16:41:00');
+INSERT INTO `room_blocks` VALUES ('2', '7', '2026-11-01', '2026-11-02', 'Bathroom sink leaking.', NULL, '2026-11-02 00:00:00', 'Replaced the trap under the sink.', NULL, '2026-11-21 16:41:00', '2026-11-21 16:41:00');
 
 DROP TABLE IF EXISTS `rooms`;
 CREATE TABLE `rooms` (
@@ -376,9 +422,19 @@ CREATE TABLE `users` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_unique` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT INTO `users` VALUES ('1', 'Test User', 'test@example.com', 'guest', '2026-11-21 16:32:30', '$2y$12$be3ANC0UvVF8SmgGkMy7BO1PbxAMVejsaosH/aIIkuShX8pFti4Ni', 'GGKAXdFWB8', '2026-11-21 16:32:30', '2026-11-21 16:32:30');
 INSERT INTO `users` VALUES ('2', 'Front Desk', 'desk@example.com', 'front_desk', '2026-11-21 16:32:30', '$2y$12$be3ANC0UvVF8SmgGkMy7BO1PbxAMVejsaosH/aIIkuShX8pFti4Ni', 'yCyhfLku8I', '2026-11-21 16:32:30', '2026-11-21 16:32:30');
 INSERT INTO `users` VALUES ('3', 'Manager', 'manager@example.com', 'manager', '2026-11-21 16:32:30', '$2y$12$be3ANC0UvVF8SmgGkMy7BO1PbxAMVejsaosH/aIIkuShX8pFti4Ni', '5TKbxnaaH7', '2026-11-21 16:32:30', '2026-11-21 16:32:30');
+INSERT INTO `users` VALUES ('4', 'Ava Larsen', 'ava.larsen@example.test', 'guest', NULL, '$2y$12$2vH4l4nwCrAS8DwcwgWDfOlX4PJDy1Thst6rfvL/ueHN7vwX.A3ni', NULL, '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `users` VALUES ('5', 'Mark Ellison', 'mark.ellison@example.test', 'guest', NULL, '$2y$12$3sWRc2yGkK.rk5bbOTW5E.a0utfl9aQSYqkUyv4UthA0dnP1WQ4QS', NULL, '2026-11-21 16:40:57', '2026-11-21 16:40:57');
+INSERT INTO `users` VALUES ('6', 'Dana Whitfield', 'dana.whitfield@example.test', 'guest', NULL, '$2y$12$L.c/EHzyIvmulfeQrzvXou3xId1utWqdx218yVWh5.Krt/k8HMSA2', NULL, '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `users` VALUES ('7', 'Tom Harrigan', 'tom.harrigan@example.test', 'guest', NULL, '$2y$12$UjxwZqW9YVUdqwPBOhrCM.kX8TgHPE8PBM7.5qXDGg06tOjxVA/zK', NULL, '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `users` VALUES ('8', 'Ruth Ames', 'ruth.ames@example.test', 'guest', NULL, '$2y$12$tEh65SfmoZg23oppMBkBw.EVjOzh.oOEYFw0P9J.2F6OxGwI3N9Xe', NULL, '2026-11-21 16:40:58', '2026-11-21 16:40:58');
+INSERT INTO `users` VALUES ('9', 'Kelly Brandt', 'kelly.brandt@example.test', 'guest', NULL, '$2y$12$luRjPLNYwzyFhsT9RLJQouCmqpWRASJrgHwUhuJEsBEbrdnrPSapi', NULL, '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `users` VALUES ('10', 'Jim Sorensen', 'jim.sorensen@example.test', 'guest', NULL, '$2y$12$5IzMM8/cH8XKbu8giNEYYu6fDasTtCL/kFDMjDqO63Gc1./WQzmb6', NULL, '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `users` VALUES ('11', 'Cora Nyquist', 'cora.nyquist@example.test', 'guest', NULL, '$2y$12$kYgBWrj.v7wBvmSrVOQcfen2CytixDy4cMw2/qM82j3edT1gSl/TO', NULL, '2026-11-21 16:40:59', '2026-11-21 16:40:59');
+INSERT INTO `users` VALUES ('12', 'Lisa Moen', 'lisa.moen@example.test', 'guest', NULL, '$2y$12$HCHT.ZRljx/ZKB5uKaG0fOoENU9L.cGdSde/ZDeRM7sv1FdJS1e9m', NULL, '2026-11-21 16:41:00', '2026-11-21 16:41:00');
+INSERT INTO `users` VALUES ('13', 'Greg Paulsen', 'greg.paulsen@example.test', 'guest', NULL, '$2y$12$xiD4bUaYq5fpgdcP9OprdeROkIIFd9m3SfmcTwQy6AIEjZ0eq0DfW', NULL, '2026-11-21 16:41:00', '2026-11-21 16:41:00');
 
 SET FOREIGN_KEY_CHECKS=1;

@@ -17,7 +17,7 @@ class FrontDeskController extends Controller
         // Paid reservations with a room starting today
         $arrivals = Reservation::where('status', 'confirmed')
             ->whereHas('bookings', function ($bookings) use ($today) {
-                $bookings->where('check_in', $today)->where('status', '!=', 'cancelled');
+                $bookings->whereDate('check_in', $today)->where('status', '!=', 'cancelled');
             })
             ->with('bookings.room')
             ->get();
