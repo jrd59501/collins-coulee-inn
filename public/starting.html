@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Tries the page again every 15 seconds until the site is up -->
+    <meta http-equiv="refresh" content="15">
+    <title>Starting up - Collins Coulee Inn</title>
+    <!-- nginx shows this page while Laravel is still starting, so it can't use the
+         built CSS. The styles are written right here instead, using the site's colors -->
+    <style>
+        body { margin: 0; font-family: 'Public Sans', system-ui, sans-serif; background: #F6F7F4; color: #1F2421; }
+        nav { border-bottom: 1px solid #DADDD6; padding: 20px 24px; font: 600 20px Georgia, serif; }
+        main { max-width: 560px; margin: 0 auto; padding: 96px 24px; }
+        h1 { font: 600 36px Georgia, serif; margin: 8px 0 0; }
+        p { font-size: 18px; line-height: 1.6; }
+        .small { font-size: 14px; color: #66705F; }
+    </style>
+</head>
+<body>
+    <nav>Collins Coulee Inn</nav>
+    <main id="content">
+        <p class="small">One moment</p>
+        <h1>The site is starting up</h1>
+        <p>This takes about a minute. The page will reload on its own.</p>
+    </main>
+</body>
+</html>
