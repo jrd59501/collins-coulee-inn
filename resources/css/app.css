@@ -62,6 +62,21 @@ textarea {
     outline-offset: 2px;
 }
 
+/* Buttons press in a little when clicked, so it feels like something happened */
+button {
+    transition: transform 0.1s, background-color 0.15s;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* A button that's waiting on the server (see app.js) */
+button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
 /* The Menu button on phones: hide the little triangle Safari adds */
 summary::-webkit-details-marker {
     display: none;
