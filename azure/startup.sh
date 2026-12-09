@@ -7,6 +7,9 @@ service nginx reload
 
 cd /home/site/wwwroot
 
+# Clear the saved settings so new Azure settings are used below
+php artisan config:clear
+
 # Make or update the database tables
 php artisan migrate --force
 

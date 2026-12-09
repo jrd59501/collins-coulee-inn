@@ -17,8 +17,19 @@ class StaffSeeder extends Seeder
 
     private function makeStaff(string $name, ?string $email, ?string $password, string $role): void
     {
-        // Skip if the setting is missing or the account already exists
-        if (! $email || ! $password || User::where('email', $email)->exists()) {
+        // Skip if the settings are missing
+        if (! $email || ! $password) {
+            return;
+        }
+
+        // If the account is already there, just set the password.
+        // This is how to reset a forgotten staff password: add the setting in Azure and restart.
+        $user = User::where('email', $email)->first();
+
+        if ($user) {
+            $user->password = $password; // gets hashed by the User model
+            $user->save();
+
             return;
         }
 
