@@ -1,12 +1,6 @@
 # Collins Coulee Inn
 
-Justin Denny
-
-Professor Evan Enke
-
-CISY 8403 Capstone
-
-PHP Web Lab 1: A hotel booking content management system that lets guests book and pay for rooms, lets logged-in users add, edit, and delete their own reviews of activities, lets anyone read reviews without logging in, and stores everything in a database.
+A hotel booking content management system that lets guests book and pay for rooms, lets logged-in users add, edit, and delete their own reviews of activities, lets anyone read reviews without logging in, and stores everything in a database.
 
 ## What I Built
 
